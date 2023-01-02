@@ -3,6 +3,19 @@ import json
 import psycopg2
 import rds_config
 import sys
+from user import User
+''' TODO >>>> 
+1) Manage secrets appropriately
+2) Take appropriate inputs and think about API schema 
+  a) Separate endpoint for PUT? YES
+  b) How strictly to manage schema?
+  c) Would an API framework be useful?
+3) Santize input
+  a) Do I have to do this yet? Maybe... probably pretty easy
+4) Would be great to write some tests
+5) Remove most of these comments
+6) Replace printing with actual logging
+'''
 
 rds_host  = rds_config.db_host
 username = rds_config.db_username
@@ -24,25 +37,16 @@ except Exception as e:
 
 def lambda_handler(event, context):
     print("Creating user...")
+    for k, v in event.items():
+        print("Event: %s %s" % (k, v))
+    user = User(json.loads(event.get("body")))
     
-    timestamp = datetime.datetime.now()
-    sql = """INSERT INTO users (first_name, last_name, email, user_type_id, created_time)
-         VALUES('Phil', 'Zhang', 'chowda.com', 1, TIMESTAMP '%s') RETURNING id;""" % timestamp
-         
+    sql = user.to_insert_string()         
     try:
-        # create a new cursor
         cur = conn.cursor()
-        # execute the INSERT statement
-        print("EXECUTING")
         cur.execute(sql)
-        # get the generated id back
-        print("FETCHING")
         user_id = cur.fetchone()[0]
-        # commit the changes to the database
-        print("COMMITTING")
         conn.commit()
-        # close communication with the database
-        print("CLOSING")
         cur.close()
     except (Exception, psycopg2.DatabaseError) as error:
         print("Unable to create user, e=%s" % error)
@@ -56,3 +60,4 @@ def lambda_handler(event, context):
         'statusCode': 200,
         'body': json.dumps('User %s successfully created' % user_id)
     }
+
