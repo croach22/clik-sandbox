@@ -20,7 +20,6 @@ def get_secrets():
 
     try:
         secrets_json = client.get_secret_value(SecretId=secret_name)
-        print(secrets_json)
         get_secret_value_response = json.loads(secrets_json["SecretString"])
     except ClientError as e:
         # For a list of exceptions thrown, see

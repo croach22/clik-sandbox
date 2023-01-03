@@ -22,13 +22,11 @@ class User:
         values = []
         for key, val in vars(self).items():
             if val is not None:
-                print(key, val)
                 fields.append(key)
                 values.append(str(val))
         fields_str = ', '.join(fields)
         values_str = ', '.join(values)
         sql = """INSERT INTO users (%s) VALUES(%s) RETURNING id;""" % (fields_str, values_str)
-        print(sql)
 
         return sql
 
