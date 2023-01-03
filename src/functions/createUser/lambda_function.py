@@ -3,9 +3,9 @@ import json
 import psycopg2
 import rds_config
 import sys
+import db_secret_manager
 from user import User
 ''' TODO >>>> 
-1) Manage secrets appropriately
 2) Take appropriate inputs and think about API schema 
   a) Separate endpoint for PUT? YES
   b) How strictly to manage schema?
@@ -22,13 +22,15 @@ username = rds_config.db_username
 password = rds_config.db_password
 db_name = rds_config.db_name
 
+db_config = db_secret_manager.get_secrets() 
+
 try:
     print("CONNECTING")
     conn = psycopg2.connect(
-        host=rds_host,
-        database=db_name,
-        user=username,
-        password=password,
+        host=db_config.host,
+        database=db_config.db_name,
+        user=db_config.username,
+        password=db_config.password,
         )
 except Exception as e:
     print("ERROR: Unexpected error: Could not connect to Postgresql instance.")
