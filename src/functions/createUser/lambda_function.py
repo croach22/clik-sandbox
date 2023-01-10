@@ -1,21 +1,26 @@
+import datetime
 import json
 import psycopg2
+import rds_config
 import sys
-from src.common.python.db.db_secrets import get_db_secrets
+import db_secret_manager
 from user import User
 import logging
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 ''' TODO >>>> 
-1) Improve database model
-  a) ORM like sqlAlchemy
-  b) Santize input?
-  c) jsonschema input validation?
-2) Would be great to write some tests. I feel like SqlAlchemy would also make this easier
+2) Take appropriate inputs and think about API schema 
+  a) Separate endpoint for PUT? YES
+  b) How strictly to manage schema?
+  c) Would an API framework be useful?
+3) Santize input
+  a) Do I have to do this yet? Maybe... probably pretty easy
+4) Would be great to write some tests
+5) Remove most of these comments
 '''
 
-db_config = get_db_secrets()
+db_config = db_secret_manager.get_secrets()
 
 try:
     logger.info("CONNECTING")
@@ -24,17 +29,18 @@ try:
         database=db_config.db_name,
         user=db_config.username,
         password=db_config.password,
-        )
+    )
 except Exception as e:
-    logger.error("ERROR: Unexpected error: Could not connect to Postgresql instance.")
-    logger.error(e)
+    logger.info("ERROR: Unexpected error: Could not connect to Postgresql instance.")
+    logger.info(e)
     sys.exit()
+
 
 def lambda_handler(event, context):
     logger.info("Creating user...")
     user = User(json.loads(event.get("body")))
-    
-    sql = user.to_insert_string()         
+
+    sql = user.to_insert_string()
     try:
         cur = conn.cursor()
         cur.execute(sql)
@@ -47,10 +53,11 @@ def lambda_handler(event, context):
             'statusCode': 500,
             'body': json.dumps('Server failed to create user')
         }
-        
-             
+
+    response = {'user_id': user_id}
+
     return {
         'statusCode': 200,
-        'body': json.dumps('User %s successfully created' % user_id)
+        'body': json.dumps(response)
     }
 
