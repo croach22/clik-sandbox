@@ -13,7 +13,7 @@ class User:
         self.last_name = quoted(dict_in.get('last_name'))
         self.email = quoted(dict_in.get('email'))
         self.phone_number = quoted(dict_in.get('phone_number'))
-        self.profile_photo_url = quoted(dict_in.get('profile_photo_url'))
+        self.profile_photo_key = quoted(dict_in.get('profile_photo_key'))
         self.user_type_id = dict_in.get('user_type_id') or 1
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
 

@@ -64,7 +64,6 @@ def main():
     bucket = 'clikprofileimages'
     photo = '44.png'
 
-    add_faces_to_collection(bucket, photo, collection_id)
     describe_collection(collection_id)
 
 if __name__ == "__main__":
