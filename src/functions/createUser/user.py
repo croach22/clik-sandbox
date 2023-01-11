@@ -1,10 +1,12 @@
 import datetime
 
+
 def quoted(val):
     if val is None:
         return val
     else:
         return '\'%s\'' % val
+
 
 class User:
 
@@ -29,4 +31,3 @@ class User:
         sql = """INSERT INTO users (%s) VALUES(%s) RETURNING id;""" % (fields_str, values_str)
 
         return sql
-
