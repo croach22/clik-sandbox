@@ -1,10 +1,10 @@
 import json
 import boto3
-import psycopg2
 import logging
-import sys
 import base64
 import io
+import db
+import rekognition
 import db_secret_manager
 from user import User
 
@@ -12,29 +12,18 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 db_config = db_secret_manager.get_secrets()
-
-try:
-    logger.info("CONNECTING")
-    conn = psycopg2.connect(
-        host=db_config.host,
-        database=db_config.db_name,
-        user=db_config.username,
-        password=db_config.password,
-    )
-except Exception as e:
-    logger.error("ERROR: Unexpected error: Could not connect to Postgresql instance.")
-    logger.error(e)
-    sys.exit()
+db_conn = db.get_conn(db_config)
 
 bucket = 'clikprofileimages'
-collection_id = 'profilecollection'
+profile_collection_id = 'profilecollection'
+album_collection_id = 'albumphotocollection'
+max_faces = 100
 
 
 def lambda_handler(event, context):
     logger.info("Handling PUT profile picture request")
 
     s3 = boto3.client('s3')
-    rekognition = boto3.client('rekognition')
 
     payload = json.loads(event.get("body"))
     user_id = payload.get("user_id")
@@ -49,12 +38,8 @@ def lambda_handler(event, context):
                           Key=s3_key)
 
         logger.info("Adding face to collection")
-        response = rekognition.index_faces(CollectionId=collection_id,
-                                           Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}},
-                                           ExternalImageId=s3_key,
-                                           MaxFaces=1,
-                                           QualityFilter="AUTO",
-                                           DetectionAttributes=['ALL'])
+        response = rekognition.index_faces(profile_collection_id, bucket, s3_key, 1)
+
 
         logger.info('Results for ' + s3_key)
         face_records = response['FaceRecords']
@@ -70,11 +55,8 @@ def lambda_handler(event, context):
         user = User({'user_id': user_id, 'profile_photo_key': s3_key, 'profile_face_id': face_id})
         sql = user.to_update_string()
 
-        cur = conn.cursor()
-        cur.execute(sql)
-        user_id = cur.fetchone()[0]
-        conn.commit()
-        cur.close()
+        _ = db.execute_query(db_conn, sql)
+
     except Exception as e:
         logger.info("Unable to update user, e=%s" % e)
         return {
@@ -82,7 +64,12 @@ def lambda_handler(event, context):
             'body': json.dumps("Failed to update object %s" % e)
         }
 
+    try:
+        _ = rekognition.search_faces_by_profile(album_collection_id, bucket, s3_key, max_faces, db_conn, user_id)
+    except Exception as e:
+        logger.error("Unable to search album collection for user. %s" % (user_id, e))
+
     return {
         'statusCode': 200,
-        'body': json.dumps("Updated %s successful" % user_id)
+        'body': json.dumps("Update %s successful" % user_id)
     }

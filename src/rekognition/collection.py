@@ -1,55 +1,53 @@
 import boto3
 from botocore.exceptions import ClientError
 
+
 def create_collection(collection_id):
+    client = boto3.client('rekognition')
 
-    client=boto3.client('rekognition')
-
-    #Create a collection
+    # Create a collection
     print('Creating collection:' + collection_id)
-    response=client.create_collection(CollectionId=collection_id)
+    response = client.create_collection(CollectionId=collection_id)
     print('Collection ARN: ' + response['CollectionArn'])
     print('Status code: ' + str(response['StatusCode']))
     print('Done...')
 
-def describe_collection(collection_id):
 
+def describe_collection(collection_id):
     print('Attempting to describe collection ' + collection_id)
-    client=boto3.client('rekognition')
+    client = boto3.client('rekognition')
 
     try:
-        response=client.describe_collection(CollectionId=collection_id)
-        print("Collection Arn: "  + response['CollectionARN'])
-        print("Face Count: "  + str(response['FaceCount']))
-        print("Face Model Version: "  + response['FaceModelVersion'])
-        print("Timestamp: "  + str(response['CreationTimestamp']))
+        response = client.describe_collection(CollectionId=collection_id)
+        print("Collection Arn: " + response['CollectionARN'])
+        print("Face Count: " + str(response['FaceCount']))
+        print("Face Model Version: " + response['FaceModelVersion'])
+        print("Timestamp: " + str(response['CreationTimestamp']))
 
-        
+
     except ClientError as e:
         if e.response['Error']['Code'] == 'ResourceNotFoundException':
-            print ('The collection ' + collection_id + ' was not found ')
+            print('The collection ' + collection_id + ' was not found ')
         else:
-            print ('Error other than Not Found occurred: ' + e.response['Error']['Message'])
+            print('Error other than Not Found occurred: ' + e.response['Error']['Message'])
     print('Done...')
 
+
 def add_faces_to_collection(bucket, photo, collection_id):
+    client = boto3.client('rekognition')
 
+    response = client.index_faces(CollectionId=collection_id,
+                                  Image={'S3Object': {'Bucket': bucket, 'Name': photo}},
+                                  ExternalImageId=photo,
+                                  MaxFaces=1,
+                                  QualityFilter="AUTO",
+                                  DetectionAttributes=['ALL'])
 
-    
-    client=boto3.client('rekognition')
-
-    response=client.index_faces(CollectionId=collection_id,
-                                Image={'S3Object':{'Bucket':bucket,'Name':photo}},
-                                ExternalImageId=photo,
-                                MaxFaces=1,
-                                QualityFilter="AUTO",
-                                DetectionAttributes=['ALL'])
-
-    print ('Results for ' + photo) 	
-    print('Faces indexed:')						
+    print('Results for ' + photo)
+    print('Faces indexed:')
     for faceRecord in response['FaceRecords']:
-         print('  Face ID: ' + faceRecord['Face']['FaceId'])
-         print('  Location: {}'.format(faceRecord['Face']['BoundingBox']))
+        print('  Face ID: ' + faceRecord['Face']['FaceId'])
+        print('  Location: {}'.format(faceRecord['Face']['BoundingBox']))
 
     print('Faces not indexed:')
     for unindexedFace in response['UnindexedFaces']:
@@ -59,12 +57,16 @@ def add_faces_to_collection(bucket, photo, collection_id):
             print('   ' + reason)
     return len(response['FaceRecords'])
 
+
 def main():
-    collection_id='profilecollection'
+    profile_collection_id = 'profilecollection'
+    album_collection_id = 'albumphotocollection'
     bucket = 'clikprofileimages'
     photo = '44.png'
 
-    describe_collection(collection_id)
+    # create_collection(album_collection_id)
+    describe_collection(album_collection_id)
+
 
 if __name__ == "__main__":
-    main() 
+    main()

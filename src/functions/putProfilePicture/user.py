@@ -8,6 +8,12 @@ def quoted(val):
         return '\'%s\'' % val
 
 
+def select_by_face_id(face_id):
+    sql = """SELECT id FROM users WHERE profile_face_id = '%s'""" % face_id
+
+    return sql
+
+
 class User:
 
     def __init__(self, dict_in):

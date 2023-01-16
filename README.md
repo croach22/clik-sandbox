@@ -16,5 +16,11 @@ Application for managing albums and using Rekognition for facial recognition
        * write result back to database
 5) Make createAlbum and uploadPhoto available to API Gateway 
 
+# Installation
+1) Create virtual environment: `python3 -m venv env`
+
+# CLI
+1) Activate virtual environment: `source env/bin/activate`
+
 
 

@@ -10,7 +10,8 @@ def quoted(val):
 
 class FaceMatch:
 
-    def __init__(self, face_id, photo_id, match_confidence, delivery_status = 1):
+    def __init__(self, user_id, face_id, photo_id, match_confidence, delivery_status = 1):
+        self.user_id = user_id
         self.face_id = quoted(face_id)
         self.photo_id = photo_id
         self.match_confidence = match_confidence
