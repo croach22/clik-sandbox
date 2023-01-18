@@ -1,26 +1,24 @@
 import json
-import boto3
-import base64
+import db_secret_manager
+import db
+import logging
+from get_user_match_links import get_user_match_links
 
-bucket = 'album70'
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+db_config = db_secret_manager.get_secrets()
+db_conn = db.get_conn(db_config)
 
 
 def lambda_handler(event, context):
-    s3_keys = ['74.png',
-               '75.png',
-               '76.png']
+    logger.info("Retrieving matches")
+    body = json.loads(event.get("body"))
+    user_id = int(body.get('user_id'))
 
-    s3 = boto3.client('s3')
+    matches = get_user_match_links(user_id, db_conn)
 
-    images = []
-    for key in s3_keys:
-        obj = s3.get_object(Bucket=bucket, Key=key)
-        enc_obj = base64.b64encode(json.loads(obj['Body'].read()))
-        images.append(enc_obj)
-
-    print(images)
-
-    payload = {'match_images': images}
+    payload = {'match_links': matches}
 
     return {
         'statusCode': 200,
