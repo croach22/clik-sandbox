@@ -1,11 +1,15 @@
 import db
 
 
-def gen_sql(user_id):
+def gen_sql_matched_photos(user_id):
     return """SELECT p.album_id, p.id
     FROM face_matches m
     INNER JOIN photos p on m.photo_id = p.id
     WHERE m.user_id = %s""" % user_id
+
+
+def gen_sql_user_metadata(user_id):
+    return """SELECT first_name, last_name FROM users WHERE id = %s""" % user_id
 
 
 def format_link(album_id, photo_id):
@@ -13,7 +17,7 @@ def format_link(album_id, photo_id):
 
 
 def get_user_match_links(user_id, db_conn):
-    sql = gen_sql(user_id)
+    sql = gen_sql_matched_photos(user_id)
 
     res = db.execute_query_all(db_conn, sql)
     links = []
@@ -21,3 +25,12 @@ def get_user_match_links(user_id, db_conn):
         links.append(format_link(row[0], row[1]))
 
     return links
+
+def get_user_metadata(user_id, db_conn):
+    sql = gen_sql_user_metadata(user_id)
+
+    res = db.execute_query_all(db_conn, sql)
+    first_name = res[0][0]
+    last_name = res[0][1]
+
+    return first_name, last_name

@@ -2,7 +2,7 @@ import json
 import db_secret_manager
 import db
 import logging
-from get_user_match_links import get_user_match_links
+from get_user_match_links import get_user_match_links, get_user_metadata
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -13,12 +13,19 @@ db_conn = db.get_conn(db_config)
 
 def lambda_handler(event, context):
     logger.info("Retrieving matches")
-    body = json.loads(event.get("body"))
-    user_id = int(body.get('user_id'))
+    user_id = event["queryStringParameters"]['user_id']
 
     matches = get_user_match_links(user_id, db_conn)
+    first_name, last_name = get_user_metadata(user_id, db_conn)
 
-    payload = {'match_links': matches}
+    payload = {'match_links': matches,
+               'user_metadata': {
+                   'first_name': first_name,
+                   'last_name': last_name
+                }
+               }
+
+    # TODO:: Mark face_matches as delivered in the database
 
     return {
         'statusCode': 200,
