@@ -1,0 +1,41 @@
+import db
+from collections import defaultdict
+
+
+def unsent_matches_sql():
+    return """SELECT id, face_matches.user_id FROM face_matches WHERE delivery_status = 1"""
+
+
+def user_phone_number_sql(user_id):
+    return """SELECT phone_number FROM users WHERE id = %s""" % user_id
+
+
+def update_matches_sql(deliver_status, match_id):
+    return """UPDATE face_matches SET delivery_status = %s WHERE id = %s""" % (deliver_status, match_id)
+
+
+def get_user_to_unsent_matches(db_conn):
+    sql = unsent_matches_sql()
+    matches = db.execute_query_all(db_conn, sql)
+
+    user_to_matches = defaultdict(list)
+    for m in matches:
+        m_id, user_id = m
+        user_to_matches[user_id].append(m_id)
+
+    return user_to_matches
+
+
+def get_phone_number(user_id, db_conn):
+    sql = user_phone_number_sql(user_id)
+    return db.execute_query(db_conn, sql)
+
+# TODO:: Get update working
+def update_delivery_status(success_matches, fail_matches, db_conn):
+    for s in success_matches:
+        sql = update_matches_sql(s, 2)
+        db.execute_query_no_fetch(db_conn, sql)
+
+    for f in fail_matches:
+        sql = update_matches_sql(f, 4)
+        db.execute_query_no_fetch(db_conn, sql)
