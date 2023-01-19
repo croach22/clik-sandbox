@@ -2,7 +2,7 @@ import json
 import db_secret_manager
 import db
 import logging
-from get_user_match_links import get_user_match_links, get_user_metadata
+from get_user_match_links import get_user_match_links, get_user_metadata, update_delivery_status
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -25,7 +25,7 @@ def lambda_handler(event, context):
                 }
                }
 
-    # TODO:: Mark face_matches as delivered in the database
+    update_delivery_status(user_id, db_conn)
 
     return {
         'statusCode': 200,

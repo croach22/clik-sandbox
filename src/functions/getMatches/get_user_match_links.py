@@ -12,6 +12,10 @@ def gen_sql_user_metadata(user_id):
     return """SELECT first_name, last_name FROM users WHERE id = %s""" % user_id
 
 
+def gen_update_delivery_status(user_id):
+    return """UPDATE face_matches SET delivery_status = 3 WHERE user_id = %s""" % user_id
+
+
 def format_link(album_id, photo_id):
     return "https://album%s.s3.amazonaws.com/%s.png" % (album_id, photo_id)
 
@@ -26,6 +30,7 @@ def get_user_match_links(user_id, db_conn):
 
     return links
 
+
 def get_user_metadata(user_id, db_conn):
     sql = gen_sql_user_metadata(user_id)
 
@@ -34,3 +39,8 @@ def get_user_metadata(user_id, db_conn):
     last_name = res[0][1]
 
     return first_name, last_name
+
+
+def update_delivery_status(user_id, db_conn):
+    sql = gen_update_delivery_status(user_id)
+    db.execute_query_no_fetch(db_conn, sql)

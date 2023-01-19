@@ -31,6 +31,13 @@ def execute_query(conn, query):
 
     return ret
 
+
+def execute_query_no_fetch(conn, query):
+    cur = conn.cursor()
+    cur.execute(query)
+    conn.commit()
+    cur.close()
+
 def execute_query_all(conn, query):
     cur = conn.cursor()
     cur.execute(query)

@@ -10,7 +10,7 @@ def user_phone_number_sql(user_id):
     return """SELECT phone_number FROM users WHERE id = %s""" % user_id
 
 
-def update_matches_sql(deliver_status, match_id):
+def update_matches_sql(match_id, deliver_status):
     return """UPDATE face_matches SET delivery_status = %s WHERE id = %s""" % (deliver_status, match_id)
 
 
