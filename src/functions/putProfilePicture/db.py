@@ -15,6 +15,7 @@ def get_conn(db_config):
             user=db_config.username,
             password=db_config.password,
         )
+        conn.autocommit = True
         return conn
     except Exception as e:
         logger.info("ERROR: Unexpected error: Could not connect to Postgresql instance.")

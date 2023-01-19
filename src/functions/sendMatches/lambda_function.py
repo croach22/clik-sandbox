@@ -3,7 +3,7 @@ import db
 import db_secret_manager
 import logging
 import os
-from face_match import get_phone_number, get_user_to_unsent_matches, update_delivery_status
+from face_match import get_phone_number, get_user_to_unsent_matches, has_sent_match, update_delivery_status
 from twilio.rest import Client
 
 logger = logging.getLogger()
@@ -16,6 +16,15 @@ account_sid = os.environ['TWILIO_ACCOUNT_SID']
 auth_token = os.environ['TWILIO_AUTH_TOKEN']
 client = Client(account_sid, auth_token)
 
+def get_url(user_id):
+    return "https://clikphotos.app/gallery?user_id=%s" % user_id
+
+def get_body(is_first_send, user_id):
+    if is_first_send:
+        return "Clik found photos of you at the Crazy Lunar Affair! " \
+               "View your photos here: %s" % get_url(user_id)
+    else:
+        return "We found some more photos of you! View new photos here: %s" % get_url(user_id)
 
 def lambda_handler(event, context):
     user_to_matches = get_user_to_unsent_matches(db_conn)
@@ -26,8 +35,8 @@ def lambda_handler(event, context):
         matches = user_to_matches[user_id]
         try:
             phone_number = get_phone_number(user_id, db_conn)
-            body = "Come check out Clik! The photographer " \
-                   "from tonight wants to share %s photos with you" % len(matches)
+            is_first_send = not has_sent_match(user_id, db_conn)
+            body = get_body(is_first_send, user_id)
             message = client.messages \
                 .create(
                     body=body,

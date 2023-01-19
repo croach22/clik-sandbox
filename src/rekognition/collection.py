@@ -57,15 +57,30 @@ def add_faces_to_collection(bucket, photo, collection_id):
             print('   ' + reason)
     return len(response['FaceRecords'])
 
+def search_collection(collection_id, bucket, s3_key):
+    rekognition = boto3.client('rekognition')
 
+    response = rekognition.search_faces_by_image(CollectionId=collection_id,
+                                                 Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}},
+                                                 FaceMatchThreshold=0.3,
+                                                 MaxFaces=10
+                                                 )
+
+    face_matches = response['FaceMatches']
+    print('Found %s face matches' % len(face_matches))
+    for match in face_matches:
+        face_id = match['Face']['FaceId']
+        match_confidence = match['Face']['Confidence']
+        print(face_id, match_confidence)
 def main():
     profile_collection_id = 'profilecollection'
     album_collection_id = 'albumphotocollection'
-    bucket = 'clikprofileimages'
-    photo = '44.png'
+    bucket = 'album70'
+    photo = '122.png'
 
     # create_collection(album_collection_id)
-    describe_collection(album_collection_id)
+    #describe_collection(album_collection_id)
+    search_collection(profile_collection_id, bucket, photo)
 
 
 if __name__ == "__main__":

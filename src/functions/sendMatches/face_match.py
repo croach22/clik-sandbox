@@ -6,6 +6,10 @@ def unsent_matches_sql():
     return """SELECT id, face_matches.user_id FROM face_matches WHERE delivery_status = 1"""
 
 
+def sent_matches_sql(user_id):
+    return """SELECT id FROM face_matches WHERE delivery_status != 1 AND face_matches.user_id = %s""" % user_id
+
+
 def user_phone_number_sql(user_id):
     return """SELECT phone_number FROM users WHERE id = %s""" % user_id
 
@@ -30,7 +34,7 @@ def get_phone_number(user_id, db_conn):
     sql = user_phone_number_sql(user_id)
     return db.execute_query(db_conn, sql)
 
-# TODO:: Get update working
+
 def update_delivery_status(success_matches, fail_matches, db_conn):
     for s in success_matches:
         sql = update_matches_sql(s, 2)
@@ -39,3 +43,10 @@ def update_delivery_status(success_matches, fail_matches, db_conn):
     for f in fail_matches:
         sql = update_matches_sql(f, 4)
         db.execute_query_no_fetch(db_conn, sql)
+
+
+def has_sent_match(user_id, db_conn):
+    sql = sent_matches_sql(user_id)
+    res = db.execute_query_all(db_conn, sql)
+
+    return len(res) > 0

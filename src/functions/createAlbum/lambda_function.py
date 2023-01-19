@@ -19,6 +19,7 @@ try:
         user=db_config.username,
         password=db_config.password,
     )
+    conn.autocommit = True
 except Exception as e:
     logger.info("ERROR: Unexpected error: Could not connect to Postgresql instance.")
     logger.info(e)

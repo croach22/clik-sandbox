@@ -53,7 +53,7 @@ def search_faces_by_profile(collection_id, bucket, s3_key, max_faces, db_conn, u
         try:
             face_id = match['Face']['FaceId']
             external_image_id = match['Face']['ExternalImageId']
-            matched_photo_id = matched_photo_id = int(external_image_id.split(':')[1][:-4])
+            matched_photo_id = int(external_image_id.split(':')[1][:-4])
 
             match_confidence = match['Similarity']
 

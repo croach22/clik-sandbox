@@ -1,7 +1,5 @@
-import datetime
 import json
 import psycopg2
-import rds_config
 import sys
 import db_secret_manager
 from user import User
@@ -30,6 +28,7 @@ try:
         user=db_config.username,
         password=db_config.password,
     )
+    conn.autocommit = True
 except Exception as e:
     logger.info("ERROR: Unexpected error: Could not connect to Postgresql instance.")
     logger.info(e)
