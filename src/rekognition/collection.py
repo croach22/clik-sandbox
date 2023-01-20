@@ -63,7 +63,7 @@ def search_collection(collection_id, bucket, s3_key):
     response = rekognition.search_faces_by_image(CollectionId=collection_id,
                                                  Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}},
                                                  FaceMatchThreshold=0.7,
-                                                 MaxFaces=100
+                                                 MaxFaces=20
                                                  )
 
     face_matches = response['FaceMatches']
@@ -76,11 +76,12 @@ def main():
     profile_collection_id = 'profilecollection'
     album_collection_id = 'albumphotocollection'
     bucket = 'album70'
-    photo = '150.png'
+    photo = '152.png'
 
     # create_collection(album_collection_id)
     #describe_collection(album_collection_id)
     search_collection(profile_collection_id, bucket, photo)
+    #describe_collection(profile_collection_id)
 
 
 if __name__ == "__main__":

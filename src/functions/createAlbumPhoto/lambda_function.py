@@ -18,7 +18,7 @@ db_conn = db.get_conn(db_config)
 album_bucket_prefix = 'album'
 profile_collection_id = 'profilecollection'
 album_collection_id = 'albumphotocollection'
-max_faces = 10
+max_faces = 100
 
 
 def lambda_handler(event, context):
@@ -45,7 +45,7 @@ def lambda_handler(event, context):
     bucket = album_bucket_prefix + str(photo.album_id)
 
     try:
-        logger.info("Upload photo for album %s" % photo.album_id)
+        logger.info("Upload photo %s for album %s" % (s3_key, photo.album_id))
         s3.upload_fileobj(Fileobj=image_f,
                           Bucket=bucket,
                           Key=s3_key)

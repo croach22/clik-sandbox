@@ -34,7 +34,7 @@ def search_faces_by_album_photo(collection_id, bucket, s3_key, max_faces, db_con
             sql = face_match.to_insert_string()
             _ = db.execute_query(db_conn, sql)
         except Exception as e:
-            logger.error("Trouble parsing face matches, %s" % e)
+            logger.error("Trouble parsing face matches, photo_id=%s, %s" % (photo_id, e))
 
     return response
 
