@@ -1,8 +1,8 @@
 import json
-import db_secret_manager
-import db
+import common.db_secret_manager as db_secret_manager
+import common.db as db
 import logging
-from get_user_match_links import get_user_match_links, get_user_metadata, update_delivery_status
+from common.get_user_match_links import get_user_match_links, get_user_metadata, update_delivery_status
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
