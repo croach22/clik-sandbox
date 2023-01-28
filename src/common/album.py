@@ -10,9 +10,9 @@ def quoted(val):
 
 class Album:
 
-    def __init__(self, dict_in):
-        self.name = quoted(dict_in.get('name'))
-        self.event_id = dict_in.get('event_id')
+    def __init__(self, name: str, event_id: int):
+        self.name = quoted(name)
+        self.event_id = event_id
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
 
     def to_insert_string(self):

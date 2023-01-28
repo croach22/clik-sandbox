@@ -1,54 +1,45 @@
 import json
-import psycopg2
-import sys
-import db_secret_manager
+import common.db_secret_manager as db_secret_manager
+import common.db as db
 import boto3
-from album import Album
+from common.album import Album
+from common.s3_bucket import public_read_policy
 import logging
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 db_config = db_secret_manager.get_secrets()
+db_conn = db.get_conn(db_config)
 
-try:
-    logger.info("CONNECTING")
-    conn = psycopg2.connect(
-        host=db_config.host,
-        database=db_config.db_name,
-        user=db_config.username,
-        password=db_config.password,
-    )
-    conn.autocommit = True
-except Exception as e:
-    logger.info("ERROR: Unexpected error: Could not connect to Postgresql instance.")
-    logger.info(e)
-    sys.exit()
+s3 = boto3.client('s3')
 
 album_bucket_prefix = "album"
 
 
 def lambda_handler(event, context):
     logger.info("Creating album...")
-    album = Album(json.loads(event.get("body")))
+    payload = event.get("body")
+
+    return handle(db_conn, s3, payload.get("name"), payload.get("event_id"))
+
+
+def handle(conn, s3_client, name: str, event_id: str):
+    album = Album(name, event_id)
 
     sql = album.to_insert_string()
     try:
-        cur = conn.cursor()
-        cur.execute(sql)
-        album_id = cur.fetchone()[0]
-        conn.commit()
-        cur.close()
-    except (Exception, psycopg2.DatabaseError) as error:
+        album_id = db.execute_query(conn, sql)
+    except Exception as error:
         logger.info("Unable to create album, e=%s" % error)
         return {
             'statusCode': 500,
             'body': json.dumps('Server failed to create album')
         }
 
-    s3 = boto3.client('s3')
     bucket_key = album_bucket_prefix + str(album_id)
-    s3.create_bucket(Bucket=bucket_key)
+    s3_client.create_bucket(Bucket=bucket_key)
+    s3_client.put_bucket_policy(Bucket=bucket_key, Policy=public_read_policy(bucket_key))
 
     response = {'album_id': album_id}
 
