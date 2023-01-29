@@ -1,4 +1,6 @@
 *.zip
+*.pyc
+*.whl
 .DS_Store
 .idea/
 env/

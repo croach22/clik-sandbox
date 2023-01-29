@@ -1,2 +1,2 @@
-cd ../src/functions/createUser
+cd ../functions/createUser
 zip -r ../createUser.zip .
