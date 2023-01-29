@@ -5,6 +5,10 @@ class MyS3Client:
     def __init__(self, region_name="us-east-1"):
         self.client = boto3.client("s3", region_name=region_name)
 
+    def create_bucket(self, Bucket):
+        response = self.client.create_bucket(Bucket=Bucket)
+        return response
+
     def list_buckets(self):
         """Returns a list of bucket names."""
         response = self.client.list_buckets()
