@@ -1,4 +1,4 @@
-import db
+from common import db
 
 
 def gen_sql_matched_photos(user_id):

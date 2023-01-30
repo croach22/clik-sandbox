@@ -17,7 +17,7 @@ def test_user_create():
     assert json.loads(ret.get("body")) == {'user_id': user_id}
 
 
-def test_user_create_faileid():
+def test_user_create_failed():
     conn = MagicMock()
     payload = {'first_name': 'beans', 'last_name': 'briggs', 'phone_number': '1112223333'}
 
