@@ -8,7 +8,7 @@ Application for managing albums and using Rekognition for facial recognition
 
 # CLI
 1) Activate virtual environment: `source env/bin/activate`
-2) Navigate to the cli directory: `cd src/cli`
+2) Navigate to the cli directory: `cd cli`
 3) Run cli command
 
 Available commands:
@@ -19,3 +19,10 @@ Available commands:
 
 To check documentation, `python3 clik_cli.py -h`
 
+# Deployment
+1) create build directory: `make build`
+2) package build and requirements into layer: `make build_layer`
+3) zip layer: `package_layer`
+
+# Testing
+To run tests: `make test`

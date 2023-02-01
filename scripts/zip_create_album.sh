@@ -1,2 +1,2 @@
-cd ../src/functions/createAlbum
+cd ../functions/createAlbum
 zip -r ../createAlbum.zip .
