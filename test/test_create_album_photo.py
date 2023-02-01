@@ -1,0 +1,24 @@
+import base64
+import json
+from unittest.mock import MagicMock, patch
+from functions.createAlbumPhoto.handler import handle
+
+
+@patch('common.rekognition')
+def test_create_album_photo(rekognition):
+    conn = MagicMock()
+    s3_client = MagicMock()
+
+    album_id = 18
+    photo_id = 36
+    image = base64.b64encode(b'abc')
+    payload = {'album_id': album_id, 'image': image}
+
+    with patch('common.db.execute_query', return_value=photo_id) as mock_exec:
+        ret = handle(conn, s3_client, payload)
+        mock_exec.assert_called_once()
+
+    assert ret.get("statusCode") == 200
+    assert json.loads(ret.get("body")) == {'photo_id': photo_id}
+
+    s3_client.upload_fileobj.called_once()

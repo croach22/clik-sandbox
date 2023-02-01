@@ -1,8 +1,8 @@
 import boto3
 import logging
-import db
-import user
-from face_match import FaceMatch
+from common import db
+from common import user
+from common.face_match import FaceMatch
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -96,6 +96,9 @@ def search_faces_by_profile(collection_id, bucket, s3_key, max_faces, db_conn, u
             logger.error("Trouble parsing face matches, %s" % e)
 
     return response
+
+
+
 
 
 def index_faces(collection_id, bucket, s3_key, max_faces):
