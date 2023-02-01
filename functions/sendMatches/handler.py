@@ -12,7 +12,7 @@ def get_url(user_id):
 
 def get_body(is_first_send, user_id):
     if is_first_send:
-        return "Clik found photos of you at the Crazy Lunar Affair! " \
+        return "Clik found photos of you at your event! " \
                "View your photos here: %s" % get_url(user_id)
     else:
         return "We found some more photos of you! View new photos here: %s" % get_url(user_id)
