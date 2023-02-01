@@ -21,4 +21,4 @@ def lambda_handler(event, context):
     user_id = payload.get("user_id")
     profile_image = payload.get("profile_image")
 
-    return handle(db_conn, s3, profile_image, user_id)
+    return handle(db_conn, s3, user_id, profile_image)

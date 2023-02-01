@@ -2,6 +2,7 @@
 *.pyc
 *.whl
 .DS_Store
+*/SOURCES.txt
 .idea/
 env/
 build/

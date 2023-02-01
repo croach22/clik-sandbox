@@ -1,2 +1,2 @@
-cd ../src/functions/putProfilePicture
+cd ../functions/putProfilePicture
 zip -r ../putProfilePicture.zip .

@@ -8,7 +8,7 @@ Application for managing albums and using Rekognition for facial recognition
 
 # CLI
 1) Activate virtual environment: `source env/bin/activate`
-2) Navigate to the cli directory: `cd src/cli`
+2) Navigate to the cli directory: `cd cli`
 3) Run cli command
 
 Available commands:
