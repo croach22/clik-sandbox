@@ -19,7 +19,10 @@ Available commands:
 
 To check documentation, `python3 clik_cli.py -h`
 
-# Refactoring TODOs
-1) Move shared code into common directory
-2) Create symlinks for other functions
-3) Add simple tests with a lot of mocking for each function
+# Deployment
+1) create build directory: `make build`
+2) package build and requirements into layer: `make build_layer`
+3) zip layer: `package_layer`
+
+# Testing
+To run tests: `make test`

@@ -1,2 +1,2 @@
-cd ../src/functions/sendMatches
+cd ../functions/sendMatches
 zip -r ../sendMatches.zip .
