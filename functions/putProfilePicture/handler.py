@@ -39,7 +39,7 @@ def handle(db_conn, s3_client, user_id: int, profile_image: str):
         face_id = face_records[0]['Face']['FaceId']
 
         user = User({'user_id': user_id, 'profile_photo_key': s3_key, 'profile_face_id': face_id})
-        sql = user.to_update_string()
+        sql = user.to_update_profile_photo_string()
 
         _ = db.execute_query(db_conn, sql)
 

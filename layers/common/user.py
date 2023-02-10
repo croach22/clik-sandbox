@@ -14,6 +14,13 @@ def select_by_face_id(face_id):
     return sql
 
 
+def select_by_email(email):
+    sql = """SELECT id FROM users WHERE email = '%s'""" % email
+
+    return sql
+
+
+
 class User:
 
     def __init__(self, dict_in):
@@ -24,6 +31,7 @@ class User:
         self.phone_number = quoted(dict_in.get('phone_number'))
         self.profile_photo_key = quoted(dict_in.get('profile_photo_key'))
         self.profile_face_id = quoted(dict_in.get('profile_face_id'))
+        self.sub = quoted(dict_in.get('sub'))
         self.user_type_id = dict_in.get('user_type_id') or 1
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
         self.modified_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
@@ -41,13 +49,23 @@ class User:
 
         return sql
 
-    def to_update_string(self):
+    def to_update_profile_photo_string(self):
         sql = """UPDATE users SET \
             profile_photo_key=%s, \
             profile_face_id=%s, 
             modified_time=%s \
             WHERE id=%s RETURNING id;""" % (self.profile_photo_key,
                                             self.profile_face_id,
+                                            self.modified_time,
+                                            self.user_id)
+
+        return sql
+
+    def to_update_sub_string(self):
+        sql = """UPDATE users SET \
+            sub=%s, 
+            modified_time=%s \
+            WHERE id=%s RETURNING id;""" % (self.sub,
                                             self.modified_time,
                                             self.user_id)
 
