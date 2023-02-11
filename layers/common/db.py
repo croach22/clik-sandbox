@@ -26,7 +26,9 @@ def get_conn(db_config):
 def execute_query(conn, query):
     cur = conn.cursor()
     cur.execute(query)
-    ret = cur.fetchone()[0]
+    ret = cur.fetchone()
+    if ret:
+        ret = ret[0]
     conn.commit()
     cur.close()
 
