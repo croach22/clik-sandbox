@@ -2,7 +2,7 @@ import json
 import logging
 import base64
 import io
-from common.user import User
+from common.user import User, select_by_sub
 from common import db, rekognition
 
 logger = logging.getLogger()
@@ -14,7 +14,16 @@ album_collection_id = 'albumphotocollection'
 max_faces = 100
 
 
-def handle(db_conn, s3_client, user_id: int, profile_image: str):
+def handle(db_conn, s3_client, sub: str, profile_image: str):
+    sql = select_by_sub(sub)
+    user_id = db.execute_query(db_conn, sql)
+    if not user_id:
+        logger.info("Missing user_id for sub")
+        return {
+            'statusCode': 403,
+            'body': json.dumps("Failed to update object")
+        }
+
     profile_image_f = io.BytesIO(base64.b64decode(profile_image))
     s3_key = '%s.png' % user_id
 
