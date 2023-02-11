@@ -14,11 +14,16 @@ def select_by_face_id(face_id):
     return sql
 
 
-def select_by_email(email):
+def select_by_email(email: str):
     sql = """SELECT id FROM users WHERE email = '%s'""" % email
 
     return sql
 
+
+def select_by_sub(sub: str):
+    sql = """SELECT id FROM users WHERE sub = '%s'""" % sub
+
+    return sql
 
 
 class User:

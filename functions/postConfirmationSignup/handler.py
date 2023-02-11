@@ -18,7 +18,6 @@ def handle(db_conn, email, sub):
             "email": email,
             "sub": sub,
         }
-    logger.info("Data: %s" % data)
 
     user = User(data)
 
