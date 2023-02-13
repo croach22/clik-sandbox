@@ -14,11 +14,21 @@ db_conn = db.get_conn(db_config)
 
 def lambda_handler(event, context):
     logger.info("Handling PUT profile picture request")
+    sub = None
+    try:
+        sub = event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]
+    except:
+        logger.warning("Missing sub or JWT")
+
+    if not sub:
+        return {
+            'statusCode': 401,
+            'body': json.dumps({'message': 'Unauthorized'})
+        }
 
     s3 = boto3.client('s3')
 
     payload = json.loads(event.get("body"))
-    user_id = payload.get("user_id")
     profile_image = payload.get("profile_image")
 
-    return handle(db_conn, s3, user_id, profile_image)
+    return handle(db_conn, s3, sub, profile_image)

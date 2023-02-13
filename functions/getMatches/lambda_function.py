@@ -1,5 +1,6 @@
 import common.db_secret_manager as db_secret_manager
 import common.db as db
+import json
 import logging
 from handler import handle
 
@@ -12,6 +13,16 @@ db_conn = db.get_conn(db_config)
 
 def lambda_handler(event, context):
     logger.info("Retrieving matches")
-    user_id = event["queryStringParameters"]['user_id']
+    sub = None
+    try:
+        sub = event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]
+    except:
+        logger.warning("Missing sub or JWT")
 
-    return handle(db_conn, user_id)
+    if not sub:
+        return {
+            'statusCode': 401,
+            'body': json.dumps({'message': 'Unauthorized'})
+        }
+
+    return handle(db_conn, sub)
