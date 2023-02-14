@@ -47,6 +47,12 @@ def handle(db_conn, s3_client, payload: dict):
             'body': json.dumps("Failed to upload photo %s" % e)
         }
 
+    if payload.get('skip_matching'):
+        return {
+            'statusCode': 200,
+            'body': json.dumps({'photo_id': photo_id})
+        }
+
     try:
         _ = rekognition.index_faces(album_collection_id, bucket, s3_key, max_faces)
         resp = rekognition.index_faces(profile_collection_id, bucket, s3_key, max_faces)

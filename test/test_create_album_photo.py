@@ -11,8 +11,9 @@ def test_create_album_photo(rekognition):
 
     album_id = 18
     photo_id = 36
+    user_id = 54
     image = base64.b64encode(b'abc')
-    payload = {'album_id': album_id, 'image': image}
+    payload = {'album_id': album_id, 'user_id': user_id, 'image': image}
 
     with patch('common.db.execute_query', return_value=photo_id) as mock_exec:
         ret = handle(conn, s3_client, payload)

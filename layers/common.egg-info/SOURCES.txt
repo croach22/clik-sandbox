@@ -20,5 +20,7 @@ test/test_create_album.py
 test/test_create_album_photo.py
 test/test_create_user.py
 test/test_get_matches.py
+test/test_get_user.py
 test/test_put_profile_picture.py
 test/test_send_matches.py
+test/test_update_user.py
