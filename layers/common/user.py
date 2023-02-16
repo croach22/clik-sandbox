@@ -83,7 +83,6 @@ class User:
         return sql
 
     def to_update_phone_by_sub(self):
-        sql = """UPDATE users SET \
-            phone_number=%s
-            WHERE sub=%s RETURNING id;""" % (self.phone_number,
-                                             self.sub)
+        sql = """UPDATE users SET phone_number=%s WHERE sub=%s RETURNING id;""" % (self.phone_number, self.sub)
+
+        return sql

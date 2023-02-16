@@ -11,7 +11,7 @@ logger.setLevel(logging.INFO)
 bucket = 'clikprofileimages'
 profile_collection_id = 'profilecollection'
 album_collection_id = 'albumphotocollection'
-max_faces = 100
+max_faces = 200
 
 
 def handle(db_conn, s3_client, sub: str, profile_image: str):
