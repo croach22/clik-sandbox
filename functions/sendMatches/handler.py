@@ -5,23 +5,26 @@ from common.face_match import get_phone_number, get_user_to_unsent_matches, has_
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
+config_set_name = 'clik-config-set-1'
 from_email = 'info@clik.photos'
 from_number = '+15617654556'
 
 
-def get_url(user_id):
-    return "https://clikphotos.app/gallery?user_id=%s" % user_id
+def get_url():
+    return "https://clikphotos.app/login"
 
 
-def get_body(is_first_send, user_id):
+def get_body(is_first_send):
     if is_first_send:
         return "Clik found photos of you at your event! " \
-               "View your photos here: %s" % get_url(user_id)
+               "View your photos here: %s" % get_url()
     else:
-        return "We found some more photos of you! View new photos here: %s" % get_url(user_id)
+        return "We found some more photos of you! View new photos here: %s" % get_url()
 
 
-def handle(db_conn, twilio_client):
+def handle(db_conn, ses_client, twilio_client):
+    message_sender = MessageSender(ses_client, twilio_client)
+
     user_id_to_user = get_user_to_unsent_matches(db_conn)
 
     success_matches = []
@@ -29,22 +32,18 @@ def handle(db_conn, twilio_client):
     for user_id in user_id_to_user.keys():
         user = user_id_to_user[user_id]
         try:
-            phone_number, email = user.phone_number, user.email
             is_first_send = not has_sent_match(user_id, db_conn)
-            body = get_body(is_first_send, user_id)
-            message = twilio_client.messages \
-                .create(
-                body=body,
-                from_=from_number,
-                to=phone_number
-            )
-            if not message.error_code:
-                success_matches.extend(user)
+            body = get_body(is_first_send)
+            if user.phone_number:
+                message_sender.send_sms_message(body, user.phone_number)
+                success_matches.append(user_id)
+            elif user.email:
+                message_sender.send_email(body, user.email)
+                success_matches.append(user_id)
             else:
-                fail_matches.extend(user)
-                logger.warning("%s Error while sending message. %s" % (message.error_code, message.error_message))
+                logger.error("Missing email and phone number and user %s" % user_id)
         except Exception as e:
-            fail_matches.extend(user)
+            fail_matches.extend(user_id)
             logger.error("Unable to send message for %s %s" % (user_id, e))
 
     update_delivery_status(success_matches, fail_matches, db_conn)
@@ -63,16 +62,17 @@ class MessageSender:
     def __init__(self, email_client, twilio_client):
         self.email_client = email_client
         self.twilio_client = twilio_client
-    def send_email(self):
+
+    def send_email(self, message, to_email):
         body_html = f"""<html>
                 <head></head>
                 <body>
-                  <h2>Email from AWS SES!</h2>
+                  <h2>Clik Photos</h2>
                   <br/>
-                  <p>This was sent from a Python Lambda using boto3</p> 
+                  <p>%s</p> 
                 </body>
                 </html>
-                            """
+                            """ % message
 
         email_message = {
             'Body': {
@@ -83,7 +83,7 @@ class MessageSender:
             },
             'Subject': {
                 'Charset': 'utf-8',
-                'Data': "Hello from AWS SES",
+                'Data': 'Clik found photos of you!',
             },
         }
 

@@ -1,8 +1,6 @@
 import datetime
 from common import db
 from common.user import User
-from collections import defaultdict
-
 
 def unsent_matches_sql():
     return """SELECT f.id, f.user_id, u.email, u.phone_number FROM face_matches f
@@ -25,7 +23,7 @@ def get_user_to_unsent_matches(db_conn):
     sql = unsent_matches_sql()
     matches = db.execute_query_all(db_conn, sql)
 
-    user_to_matches = defaultdict(list)
+    user_to_matches = {}
     for m in matches:
         m_id, user_id, email, phone_number = m
         user = User({'user_id': user_id, 'email': email, 'phone_number': phone_number})
