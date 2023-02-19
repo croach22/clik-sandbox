@@ -1,2 +1,2 @@
-cd ../functions/createUser
-zip -r ../createUser.zip .
+cd ../functions/getEventPhotos
+zip -r ../getEventPhotos.zip .
