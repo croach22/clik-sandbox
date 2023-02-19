@@ -12,7 +12,7 @@ logger.setLevel(logging.INFO)
 album_bucket_prefix = 'album'
 profile_collection_id = 'profilecollection'
 album_collection_id = 'albumphotocollection'
-max_faces = 100
+max_faces = 200
 
 
 def handle(db_conn, s3_client, payload: dict):
@@ -45,6 +45,12 @@ def handle(db_conn, s3_client, payload: dict):
         return {
             'statusCode': 500,
             'body': json.dumps("Failed to upload photo %s" % e)
+        }
+
+    if payload.get('skip_matching'):
+        return {
+            'statusCode': 200,
+            'body': json.dumps({'photo_id': photo_id})
         }
 
     try:

@@ -1,10 +1,10 @@
 import datetime
 from common import db
-from collections import defaultdict
-
+from common.user import User
 
 def unsent_matches_sql():
-    return """SELECT id, face_matches.user_id FROM face_matches WHERE delivery_status = 1"""
+    return """SELECT f.id, f.user_id, u.email, u.phone_number FROM face_matches f
+    INNER JOIN users u on f.face_id = u.profile_face_id WHERE delivery_status = 2"""
 
 
 def sent_matches_sql(user_id):
@@ -23,10 +23,11 @@ def get_user_to_unsent_matches(db_conn):
     sql = unsent_matches_sql()
     matches = db.execute_query_all(db_conn, sql)
 
-    user_to_matches = defaultdict(list)
+    user_to_matches = {}
     for m in matches:
-        m_id, user_id = m
-        user_to_matches[user_id].append(m_id)
+        m_id, user_id, email, phone_number = m
+        user = User({'user_id': user_id, 'email': email, 'phone_number': phone_number})
+        user_to_matches[user_id].append(user)
 
     return user_to_matches
 

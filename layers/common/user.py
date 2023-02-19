@@ -26,6 +26,12 @@ def select_by_sub(sub: str):
     return sql
 
 
+def select_profile_by_id(user_id: int):
+    sql = """SELECT email, profile_photo_key FROM users WHERE id = %s""" % user_id
+
+    return sql
+
+
 class User:
 
     def __init__(self, dict_in):
@@ -73,5 +79,10 @@ class User:
             WHERE id=%s RETURNING id;""" % (self.sub,
                                             self.modified_time,
                                             self.user_id)
+
+        return sql
+
+    def to_update_phone_by_sub(self):
+        sql = """UPDATE users SET phone_number=%s WHERE sub=%s RETURNING id;""" % (self.phone_number, self.sub)
 
         return sql
