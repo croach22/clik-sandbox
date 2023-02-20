@@ -41,13 +41,14 @@ def handle(db_conn, s3_client, payload: dict):
                                  Key=s3_key)
 
     except Exception as e:
-        logger.info("Unable to upload photo, e=%s" % e)
+        logger.info("Unable to upload photo %s, e=%s" % (s3_key, e))
         return {
             'statusCode': 500,
             'body': json.dumps("Failed to upload photo %s" % e)
         }
 
     if payload.get('skip_matching'):
+        logger.info("Skipped matching for %s" % s3_key)
         return {
             'statusCode': 200,
             'body': json.dumps({'photo_id': photo_id})
