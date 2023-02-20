@@ -14,15 +14,16 @@ Application for managing albums and using Rekognition for facial recognition
 Available commands:
 1) Create album
  - `python3 clik_cli.py -c createAlbum -e {event_id} -n {album name}`
-2) Upload album
- - `python3 clik_cli.py -c uploadAlbum -a {album_id} -p {album path}`
+2) Upload photo to album
+ - `python3 clik_cli.py -c uploadAlbum -a {album_id} -p {album path} --access {access_token}`
+ - skip face matching, -s flag: `python3 clik_cli.py -c uploadAlbum -a {album_id} -p {album path} --access {access_token} -s`
 
 To check documentation, `python3 clik_cli.py -h`
 
 # Deployment
 1) create build directory: `make build`
 2) package build and requirements into layer: `make build_layer`
-3) zip layer: `package_layer`
+3) runs steps 1 and 2 and then zips the layer: `make package_layer`
 
 # Testing
 To run tests: `make test`
