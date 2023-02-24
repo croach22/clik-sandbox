@@ -83,15 +83,17 @@ def search_faces_by_profile(collection_id, bucket, s3_key, max_faces, db_conn, u
         try:
             face_id = match['Face']['FaceId']
             external_image_id = match['Face']['ExternalImageId']
-            matched_photo_id = int(external_image_id.split(':')[1][:-4])
+            bucket, s3_key = external_image_id.split(':')
+            matched_photo_id = int(s3_key[:-4]) # remove extension
 
             match_confidence = match['Similarity']
 
-            logger.info("Got match for %s with score of %s" % (face_id, match_confidence))
+            if bucket != profile_bucket:
+                logger.info("Got match for %s with score of %s" % (face_id, match_confidence))
 
-            face_match = FaceMatch(user_id, face_id, matched_photo_id, match_confidence)
-            sql = face_match.to_insert_string()
-            _ = db.execute_query(db_conn, sql)
+                face_match = FaceMatch(user_id, face_id, matched_photo_id, match_confidence)
+                sql = face_match.to_insert_string()
+                _ = db.execute_query(db_conn, sql)
         except Exception as e:
             logger.error("Trouble parsing face matches, %s" % e)
 

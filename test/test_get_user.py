@@ -10,7 +10,7 @@ def test_user_create():
     email = 'mhmm@hotmail.com'
     photo_key = '36.png'
 
-    with patch('common.db.execute_query', return_value=(email, photo_key)) as mock_exec:
+    with patch('common.db.execute_query_all', return_value=[(email, photo_key)]) as mock_exec:
         ret = handle(conn, user_id)
         mock_exec.assert_called_once()
 

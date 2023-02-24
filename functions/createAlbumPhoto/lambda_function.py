@@ -18,6 +18,7 @@ db_conn = db.get_conn(db_config)
 def lambda_handler(event, context):
     logger.info("Creating photo for album...")
     payload = json.loads(event.get("body"))
+    lambda_client = boto3.client('lambda')
     s3 = boto3.client('s3')
 
     sub = None
@@ -36,4 +37,4 @@ def lambda_handler(event, context):
     user_id = db.execute_query(db_conn, sql)
     payload['user_id'] = user_id
 
-    return handle(db_conn, s3, payload)
+    return handle(db_conn, lambda_client, s3, payload)
