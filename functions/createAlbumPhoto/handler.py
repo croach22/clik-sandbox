@@ -57,7 +57,8 @@ def handle(db_conn, lambda_client, s3_client, payload: dict):
                           'collection_id': profile_collection_id,
                           'bucket': bucket,
                           's3_key': s3_key,
-                          'max_faces': max_faces}
+                          'max_index_faces': max_faces,
+                          'max_search_faces': max_faces}
 
     lambda_client.invoke(
         FunctionName=match_faces_function,
