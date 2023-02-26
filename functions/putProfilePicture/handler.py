@@ -10,11 +10,11 @@ logger.setLevel(logging.INFO)
 
 bucket = 'clikprofileimages'
 profile_collection_id = 'profilecollection'
-album_collection_id = 'albumphotocollection'
+match_faces_function = 'arn:aws:lambda:us-east-1:193679380071:function:matchFaces'
 max_faces = 200
 
 
-def handle(db_conn, s3_client, sub: str, profile_image: str):
+def handle(db_conn, lambda_client, s3_client, sub: str, profile_image: str):
     sql = select_by_sub(sub)
     user_id = db.execute_query(db_conn, sql)
     if not user_id:
@@ -38,12 +38,27 @@ def handle(db_conn, s3_client, sub: str, profile_image: str):
 
         logger.info('Results for ' + s3_key)
         face_records = response['FaceRecords']
+
+        response = rekognition.detect_faces(Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}})
+        face_records = response['FaceDetails']
         if len(face_records) != 1:
             logger.error("Not enough faces in image")
             return {
                 'statusCode': 400,
                 'body': json.dumps("Not enough faces in image")
             }
+
+        match_face_payload = {'user_id': user_id,
+                              'collection_id': profile_collection_id,
+                              'bucket': bucket,
+                              's3_key': s3_key,
+                              'max_faces': max_faces}
+
+        lambda_client.invoke(
+            FunctionName=match_faces_function,
+            InvocationType='Event',
+            Payload=json.dumps(match_face_payload)
+        )
 
         face_id = face_records[0]['Face']['FaceId']
 

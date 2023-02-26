@@ -2,7 +2,6 @@ import base64
 import io
 import json
 import logging
-from common import rekognition
 from common.photo import Photo
 from common import db
 
@@ -11,7 +10,7 @@ logger.setLevel(logging.INFO)
 
 album_bucket_prefix = 'album'
 profile_collection_id = 'profilecollection'
-album_collection_id = 'albumphotocollection'
+match_faces_function = 'arn:aws:lambda:us-east-1:193679380071:function:matchFaces'
 max_faces = 200
 
 
@@ -57,10 +56,11 @@ def handle(db_conn, lambda_client, s3_client, payload: dict):
     match_face_payload = {'photo_id': photo_id,
                           'collection_id': profile_collection_id,
                           'bucket': bucket,
-                          's3_key': s3_key}
+                          's3_key': s3_key,
+                          'max_faces': max_faces}
 
     lambda_client.invoke(
-        FunctionName='matchFaces',
+        FunctionName=match_faces_function,
         InvocationType='Event',
         Payload=json.dumps(match_face_payload)
     )

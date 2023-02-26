@@ -1,8 +1,5 @@
-import boto3
-import json
 from common import db_secret_manager
 from common import db
-from common.user import select_by_sub
 
 import logging
 
@@ -17,11 +14,12 @@ db_conn = db.get_conn(db_config)
 
 def lambda_handler(event, context):
     logger.info("Creating photo for album...")
-    payload = json.loads(event.get("body"))
-    photo_id = payload.get("photo_id")
-    collection_id = payload.get("collection_id")
-    bucket = payload.get("bucket")
-    s3_key = payload.get("s3_key")
+    photo_id = event.get("photo_id")
+    user_id = event.get("user_id")
+    collection_id = event.get("collection_id")
+    bucket = event.get("bucket")
+    s3_key = event.get("s3_key")
+    max_index_faces = event.get("max_index_faces")
+    max_search_faces = event.get("max_search_faces")
 
-
-    return handle(db_conn, photo_id, collection_id, bucket, s3_key)
+    return handle(db_conn, photo_id, user_id, collection_id, bucket, s3_key, max_index_faces, max_search_faces)
