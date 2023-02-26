@@ -17,6 +17,8 @@ Available commands:
 2) Upload photo to album
  - `python3 clik_cli.py -c uploadAlbum -a {album_id} -p {album path} --access {access_token}`
  - skip face matching, -s flag: `python3 clik_cli.py -c uploadAlbum -a {album_id} -p {album path} --access {access_token} -s`
+3) Send mass text
+ - `python3 clik_cli.py -c sendMassText -t {text_file_path} --account {twilio_account_sid} --access {twilio_auth_token} -nf {numbers_json_path}`
 
 To check documentation, `python3 clik_cli.py -h`
 
