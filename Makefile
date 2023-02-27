@@ -18,4 +18,6 @@ build_layer: build
 
 .PHONY: package_layer
 package_layer: build build_layer
-	cd "$(ARTIFACTS_DIR)"; zip -rq ../layer.zip python
+	cd "$(ARTIFACTS_DIR)"
+	zip -rq ../layer.zip python
+	sh ./../scripts/upload_layer_s3.sh
