@@ -8,7 +8,7 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 profile_bucket = 'clikprofileimages'
-threshold = 70
+threshold = 80
 
 
 # If there isn't a photo_id passed in, parse it from the externalImageId
@@ -55,13 +55,12 @@ def search_faces_by_album_face(collection_id, face_id, max_faces, db_conn, photo
             face_id = match['Face']['FaceId']
             external_image_id = match['Face']['ExternalImageId']
             match_confidence = match['Similarity']
-            bucket, _ = external_image_id.split(':')
+            bucket, s3_key = external_image_id.split(':')
 
             if bucket == profile_bucket:
                 logger.info("Got match for %s with score of %s" % (face_id, match_confidence))
 
-                user_id = db.execute_query(db_conn, user.select_by_face_id(face_id))
-
+                user_id = int(s3_key[:-4])  # remove extension
                 face_match = FaceMatch(user_id, face_id, photo_id, match_confidence)
                 sql = face_match.to_insert_string()
                 _ = db.execute_query(db_conn, sql)
@@ -69,13 +68,13 @@ def search_faces_by_album_face(collection_id, face_id, max_faces, db_conn, photo
             logger.error("Trouble parsing face matches, face_id=%s, %s" % (face_id, e))
 
 
-def search_faces_by_profile(collection_id, bucket, s3_key, max_faces, db_conn, user_id):
+def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id):
     rekognition = boto3.client('rekognition')
 
-    response = rekognition.search_faces_by_image(CollectionId=collection_id,
-                                                 Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}},
-                                                 FaceMatchThreshold=threshold,
-                                                 MaxFaces=max_faces)
+    response = rekognition.search_faces(CollectionId=collection_id,
+                                        FaceId=face_id,
+                                        FaceMatchThreshold=threshold,
+                                        MaxFaces=max_faces)
 
     face_matches = response['FaceMatches']
     logger.info('Found %s face matches' % len(face_matches))
@@ -83,22 +82,20 @@ def search_faces_by_profile(collection_id, bucket, s3_key, max_faces, db_conn, u
         try:
             face_id = match['Face']['FaceId']
             external_image_id = match['Face']['ExternalImageId']
-            matched_photo_id = int(external_image_id.split(':')[1][:-4])
-
             match_confidence = match['Similarity']
+            bucket, s3_key = external_image_id.split(':')
 
-            logger.info("Got match for %s with score of %s" % (face_id, match_confidence))
+            if bucket != profile_bucket:
+                logger.info("Got match for %s with score of %s" % (face_id, match_confidence))
 
-            face_match = FaceMatch(user_id, face_id, matched_photo_id, match_confidence)
-            sql = face_match.to_insert_string()
-            _ = db.execute_query(db_conn, sql)
+                matched_photo_id = int(s3_key[:-4])  # remove extension
+                face_match = FaceMatch(user_id, face_id, matched_photo_id, match_confidence)
+                sql = face_match.to_insert_string()
+                _ = db.execute_query(db_conn, sql)
         except Exception as e:
             logger.error("Trouble parsing face matches, %s" % e)
 
     return response
-
-
-
 
 
 def index_faces(collection_id, bucket, s3_key, max_faces):

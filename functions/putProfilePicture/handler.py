@@ -10,11 +10,17 @@ logger.setLevel(logging.INFO)
 
 bucket = 'clikprofileimages'
 profile_collection_id = 'profilecollection'
-album_collection_id = 'albumphotocollection'
-max_faces = 200
+match_faces_function = 'arn:aws:lambda:us-east-1:193679380071:function:matchFaces'
+max_index_faces = 1
+max_search_faces = 200
 
 
-def handle(db_conn, s3_client, sub: str, profile_image: str):
+def handle(db_conn,
+           lambda_client,
+           rekognition_client,
+           s3_client,
+           sub: str,
+           profile_image: str):
     sql = select_by_sub(sub)
     user_id = db.execute_query(db_conn, sql)
     if not user_id:
@@ -33,11 +39,8 @@ def handle(db_conn, s3_client, sub: str, profile_image: str):
                                  Bucket=bucket,
                                  Key=s3_key)
 
-        logger.info("Adding face to collection")
-        response = rekognition.index_faces(profile_collection_id, bucket, s3_key, 1)
-
-        logger.info('Results for ' + s3_key)
-        face_records = response['FaceRecords']
+        response = rekognition_client.detect_faces(Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}})
+        face_records = response['FaceDetails']
         if len(face_records) != 1:
             logger.error("Not enough faces in image")
             return {
@@ -45,24 +48,24 @@ def handle(db_conn, s3_client, sub: str, profile_image: str):
                 'body': json.dumps("Not enough faces in image")
             }
 
-        face_id = face_records[0]['Face']['FaceId']
+        match_face_payload = {'user_id': user_id,
+                              'collection_id': profile_collection_id,
+                              'bucket': bucket,
+                              's3_key': s3_key,
+                              'max_index_faces': max_index_faces,
+                              'max_search_faces': max_search_faces}
 
-        user = User({'user_id': user_id, 'profile_photo_key': s3_key, 'profile_face_id': face_id})
-        sql = user.to_update_profile_photo_string()
-
-        _ = db.execute_query(db_conn, sql)
-
+        lambda_client.invoke(
+            FunctionName=match_faces_function,
+            InvocationType='Event',
+            Payload=json.dumps(match_face_payload)
+        )
     except Exception as e:
         logger.info("Unable to update user, e=%s" % e)
         return {
             'statusCode': 500,
             'body': json.dumps("Failed to update object %s" % e)
         }
-
-    try:
-        _ = rekognition.search_faces_by_profile(album_collection_id, bucket, s3_key, max_faces, db_conn, user_id)
-    except Exception as e:
-        logger.error("Unable to search album collection for user. %s" % (user_id, e))
 
     return {
         'statusCode': 200,

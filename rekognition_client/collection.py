@@ -96,7 +96,6 @@ def search_collection_by_face_id(collection_id, face_id):
             print(face_id, match_confidence)
 
 
-
 def delete_face_in_collection(collection_id, bucket, s3_key, s3_range_to_delete=[], face_id=None):
     client = boto3.client('rekognition')
     s3 = boto3.client('s3')
@@ -150,6 +149,19 @@ def delete_face_in_collection(collection_id, bucket, s3_key, s3_range_to_delete=
     return
 
 
+def detect_faces(collection_id, bucket, keys):
+    client = boto3.client('rekognition')
+
+    for k in keys:
+        try:
+            response = client.detect_faces(Image={'S3Object': {'Bucket': bucket, 'Name': k}})
+
+            face_matches = response['FaceDetails']
+            print('Found %s face for %s' % (len(face_matches), k))
+        except Exception as e:
+            print("Can't process %s" % k)
+
+
 def main():
     profile_collection_id = 'profilecollection'
     album_collection_id = 'albumphotocollection'
@@ -158,10 +170,13 @@ def main():
 
     # create_collection(album_collection_id)
     # describe_collection(profile_collection_id)
-    search_collection_by_face_id(profile_collection_id, '4ecd51a0-db85-449d-9903-b35cef38cb60')
+    # describe_collection(album_collection_id)
+    # search_collection_by_face_id(profile_collection_id, '4ecd51a0-db85-449d-9903-b35cef38cb60')
     # describe_collection(profile_collection_id)
     # delete_face_in_collection(profile_collection_id, bucket, photo, s3_range_to_delete=range(1101, 2059), face_id='a032b593-5432-40c3-8b05-d679c8618f2e')
     # delete_face_in_collection(profile_collection_id, bucket, photo, face_id='99c1d47a-06dd-43ae-a9e9-88494ee94ea0')
+
+    detect_faces(profile_collection_id, bucket='clikprofileimages', keys=map(lambda n: str(n) + '.png', range(600, 650)))
 
 
 if __name__ == "__main__":

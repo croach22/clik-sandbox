@@ -2,7 +2,6 @@ import base64
 import io
 import json
 import logging
-from common import rekognition
 from common.photo import Photo
 from common import db
 
@@ -11,11 +10,11 @@ logger.setLevel(logging.INFO)
 
 album_bucket_prefix = 'album'
 profile_collection_id = 'profilecollection'
-album_collection_id = 'albumphotocollection'
+match_faces_function = 'arn:aws:lambda:us-east-1:193679380071:function:matchFaces'
 max_faces = 200
 
 
-def handle(db_conn, s3_client, payload: dict):
+def handle(db_conn, lambda_client, s3_client, payload: dict):
     photo = Photo(payload)
 
     sql = photo.to_insert_string()
@@ -54,19 +53,18 @@ def handle(db_conn, s3_client, payload: dict):
             'body': json.dumps({'photo_id': photo_id})
         }
 
-    try:
-        _ = rekognition.index_faces(album_collection_id, bucket, s3_key, max_faces)
-        resp = rekognition.index_faces(profile_collection_id, bucket, s3_key, max_faces)
-        face_records = resp['FaceRecords']
-        logger.info("Found %s faces in %s" % (len(face_records), photo_id))
-        for face_record in face_records:
-            try:
-                face_id = face_record['Face']['FaceId']
-                rekognition.search_faces_by_album_face(profile_collection_id, face_id, max_faces, db_conn, photo_id)
-            except Exception as e:
-                logger.error("Unable to search by album face for %s, %s" % (photo_id, e))
-    except Exception as e:
-        logger.error("Unable to add photo %s to album collection. %s" % (photo_id, e))
+    match_face_payload = {'photo_id': photo_id,
+                          'collection_id': profile_collection_id,
+                          'bucket': bucket,
+                          's3_key': s3_key,
+                          'max_index_faces': max_faces,
+                          'max_search_faces': max_faces}
+
+    lambda_client.invoke(
+        FunctionName=match_faces_function,
+        InvocationType='Event',
+        Payload=json.dumps(match_face_payload)
+    )
 
     response = {'photo_id': photo_id}
 
