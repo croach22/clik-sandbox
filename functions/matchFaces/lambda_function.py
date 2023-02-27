@@ -22,4 +22,11 @@ def lambda_handler(event, context):
     max_index_faces = event.get("max_index_faces")
     max_search_faces = event.get("max_search_faces")
 
-    return handle(db_conn, photo_id, user_id, collection_id, bucket, s3_key, max_index_faces, max_search_faces)
+    return handle(db_conn,
+                  photo_id,
+                  user_id,
+                  collection_id,
+                  bucket,
+                  s3_key,
+                  max_index_faces,
+                  max_search_faces)

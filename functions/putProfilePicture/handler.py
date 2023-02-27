@@ -15,7 +15,12 @@ max_index_faces = 1
 max_search_faces = 200
 
 
-def handle(db_conn, lambda_client, rekognition_client, s3_client, sub: str, profile_image: str):
+def handle(db_conn,
+           lambda_client,
+           rekognition_client,
+           s3_client,
+           sub: str,
+           profile_image: str):
     sql = select_by_sub(sub)
     user_id = db.execute_query(db_conn, sql)
     if not user_id:
@@ -55,13 +60,6 @@ def handle(db_conn, lambda_client, rekognition_client, s3_client, sub: str, prof
             InvocationType='Event',
             Payload=json.dumps(match_face_payload)
         )
-
-        face_id = face_records[0]['Face']['FaceId']
-
-        user = User({'user_id': user_id, 'profile_photo_key': s3_key, 'profile_face_id': face_id})
-        sql = user.to_update_profile_photo_string()
-
-        _ = db.execute_query(db_conn, sql)
     except Exception as e:
         logger.info("Unable to update user, e=%s" % e)
         return {
