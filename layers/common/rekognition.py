@@ -8,7 +8,7 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 profile_bucket = 'clikprofileimages'
-threshold = 80
+threshold = 85
 
 
 # If there isn't a photo_id passed in, parse it from the externalImageId
