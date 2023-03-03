@@ -3,6 +3,7 @@
 *.whl
 .DS_Store
 */SOURCES.txt
+layers/common.egg-info/SOURCES.txt
 .idea/
 env/
 build/
