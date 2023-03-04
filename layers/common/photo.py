@@ -1,4 +1,27 @@
 import datetime
+from dataclasses import dataclass
+from common import db
+
+
+# Might be cleaner to just denormalize this data at the db level
+@dataclass
+class DenormedPhoto:
+    id: int
+    album_id: int
+    event_id: int
+    user_id: int
+    created_time: str
+
+
+def get_denormed_photo(photo_id: int, db_conn):
+    sql = """SELECT p.id, p.album_id, a.event_id, p.user_id, p.created_time FROM photos p
+                INNER JOIN albums a on p.album_id = a.id
+                WHERE p.id = %s;
+            """ % photo_id
+
+    res = db.execute_query(db_conn, sql)
+    if res:
+        return DenormedPhoto(res)
 
 
 def quoted(val):

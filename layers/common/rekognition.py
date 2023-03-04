@@ -50,6 +50,7 @@ def search_faces_by_album_face(collection_id, face_id, max_faces, db_conn, photo
 
     face_matches = response['FaceMatches']
     logger.info('Found %s face matches for %s' % (len(face_matches), face_id))
+    face_matches_persisted = []
     for match in face_matches:
         try:
             face_id = match['Face']['FaceId']
@@ -64,8 +65,12 @@ def search_faces_by_album_face(collection_id, face_id, max_faces, db_conn, photo
                 face_match = FaceMatch(user_id, face_id, photo_id, match_confidence)
                 sql = face_match.to_insert_string()
                 _ = db.execute_query(db_conn, sql)
+                face_matches_persisted.append(face_match)
         except Exception as e:
             logger.error("Trouble parsing face matches, face_id=%s, %s" % (face_id, e))
+
+    return face_matches_persisted
+
 
 
 def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id):
@@ -78,6 +83,7 @@ def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id)
 
     face_matches = response['FaceMatches']
     logger.info('Found %s face matches' % len(face_matches))
+    face_matches_persisted = []
     for match in face_matches:
         try:
             face_id = match['Face']['FaceId']
@@ -92,10 +98,11 @@ def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id)
                 face_match = FaceMatch(user_id, face_id, matched_photo_id, match_confidence)
                 sql = face_match.to_insert_string()
                 _ = db.execute_query(db_conn, sql)
+                face_matches_persisted.append(face_match)
         except Exception as e:
             logger.error("Trouble parsing face matches, %s" % e)
 
-    return response
+    return face_matches_persisted
 
 
 def index_faces(collection_id, bucket, s3_key, max_faces):
