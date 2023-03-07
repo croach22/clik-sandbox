@@ -17,6 +17,7 @@ class EventRegistration:
         self.user_id = user_id
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
 
+    # Insert if unique, returns event_registration id
     def to_insert_string(self):
         fields = []
         values = []
@@ -26,6 +27,15 @@ class EventRegistration:
                 values.append(str(val))
         fields_str = ', '.join(fields)
         values_str = ', '.join(values)
-        sql = """INSERT INTO event_registrations (%s) VALUES(%s) RETURNING id;""" % (fields_str, values_str)
+        sql = f"""WITH e AS(
+                        INSERT INTO event_registrations ({fields_str})
+                               VALUES ({values_str})
+                        ON CONFLICT DO NOTHING
+                        RETURNING id
+                    )
+                    SELECT * FROM e
+                    UNION
+                        SELECT id FROM event_registrations WHERE event_id={self.event_id} AND user_id={self.user_id};
+                """
 
         return sql
