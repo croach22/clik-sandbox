@@ -28,14 +28,14 @@ class EventRegistration:
         fields_str = ', '.join(fields)
         values_str = ', '.join(values)
         sql = f"""WITH e AS(
-                        INSERT INTO event_registrations (${fields_str})
-                               VALUES (${values_str})
+                        INSERT INTO event_registrations ({fields_str})
+                               VALUES ({values_str})
                         ON CONFLICT DO NOTHING
                         RETURNING id
                     )
                     SELECT * FROM e
                     UNION
-                        SELECT id FROM event_registrations WHERE event_id=${self.event_id} AND user_id=${self.user_id};
+                        SELECT id FROM event_registrations WHERE event_id={self.event_id} AND user_id={self.user_id};
                 """
 
         return sql

@@ -19,9 +19,10 @@ def get_denormed_photo(photo_id: int, db_conn):
                 WHERE p.id = %s;
             """ % photo_id
 
-    res = db.execute_query(db_conn, sql)
+    res = db.execute_query_all(db_conn, sql)
+    print(res)
     if res:
-        return DenormedPhoto(res)
+        return DenormedPhoto(*res[0])
 
 
 def quoted(val):

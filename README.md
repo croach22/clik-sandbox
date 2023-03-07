@@ -6,6 +6,7 @@ Application for managing albums and using Rekognition for facial recognition
 2) Activate virtual environment: `source env/bin/activate`
 3) Install dependencies: `pip install -r requirements.txt`
 4) Install AWS CLI and configure CLI with valid AWS credentials
+5) `pip install --editable .`
 
 # CLI
 1) Activate virtual environment: `source env/bin/activate`

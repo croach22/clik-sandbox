@@ -21,7 +21,7 @@ def search_by_photo(db_conn,
         try:
             face_id = face_record['Face']['FaceId']
             face_matches = rekognition.search_faces_by_album_face(collection_id, face_id, max_search_faces, db_conn, photo_id)
-            face_matches_to_register.append(face_matches)
+            face_matches_to_register.extend(face_matches)
         except Exception as e:
             logger.error("Unable to search by album face for %s, %s" % (photo_id, e))
 
@@ -43,7 +43,7 @@ def search_by_profile(db_conn,
         try:
             face_id = face_record['Face']['FaceId']
             face_matches = rekognition.search_faces_by_profile(collection_id, face_id, max_search_faces, db_conn, user_id)
-            face_matches_to_register.append(face_matches)
+            face_matches_to_register.extend(face_matches)
 
             user = User({'user_id': user_id, 'profile_photo_key': s3_key, 'profile_face_id': face_id})
             sql = user.to_update_profile_photo_string()
@@ -84,6 +84,7 @@ def handle(db_conn,
                 er = EventRegistration(photo.event_id, fm.user_id)
                 sql = er.to_insert_string()
                 db.execute_query(db_conn,  sql)
+                logger.info("Registered user %s for event %s" % (er.user_id, er.event_id))
         except Exception as e:
-            logger.warning("Unable to attempt registration for user=%s, photo=%s" % (fm.user_id, fm.photo_id))
+            logger.warning("Unable to attempt registration for user=%s, photo=%s: %s" % (fm.user_id, fm.photo_id, e))
 
