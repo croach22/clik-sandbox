@@ -1,13 +1,22 @@
 import datetime
 
 
-def get_event_registrations_for_user(user_id):
-    sql = """SELECT er.event_id, e.name 
+def get_registered_events(user_id):
+    sql = """SELECT e.id, e.name, e.event_time, e.cover_photo_url
                 FROM event_registrations er 
                 INNER JOIN events e on e.id = er.event_id 
                 WHERE user_id = %s;""" % user_id
 
     return sql
+
+
+def get_non_registered_events(user_id: int):
+    return """SELECT e.id, e.name, e.event_time, e.cover_photo_url FROM events e
+    WHERE NOT EXISTS (
+        SELECT
+            FROM event_registrations er
+            WHERE e.id = er.event_id AND er.user_id = %s
+        );""" % user_id
 
 
 class EventRegistration:
