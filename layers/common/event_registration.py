@@ -15,7 +15,7 @@ def get_non_registered_events(user_id: int):
     WHERE NOT EXISTS (
         SELECT
             FROM event_registrations er
-            WHERE e.id = er.event_id AND er.user_id = %s
+            WHERE (e.id = er.event_id AND er.user_id = %s) OR e.displayable = false
         );""" % user_id
 
 

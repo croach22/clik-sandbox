@@ -1,6 +1,14 @@
 import datetime
 
 
+# select only 1 as default to upload to
+def get_album_id_for_event(event_id: int):
+    return """SELECT a.id FROM albums a
+    INNER JOIN events e on a.event_id = e.id
+    WHERE e.id = %s
+    LIMIT 1""" % event_id
+
+
 def quoted(val):
     if val is None:
         return val

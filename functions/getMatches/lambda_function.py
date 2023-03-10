@@ -25,4 +25,6 @@ def lambda_handler(event, context):
             'body': json.dumps({'message': 'Unauthorized'})
         }
 
-    return handle(db_conn, sub)
+    event_id = event["queryStringParameters"]['event_id']
+
+    return handle(db_conn, sub, event_id)
