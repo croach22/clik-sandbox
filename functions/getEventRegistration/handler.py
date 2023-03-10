@@ -1,6 +1,6 @@
 import json
 import logging
-from common.event_registration import get_event_registrations_for_user
+from common.event_registration import get_registered_events
 from common.user import select_by_sub
 from common import db
 
@@ -18,12 +18,15 @@ def handle(db_conn, sub: str):
             'body': json.dumps("Failed to update object")
         }
 
-    sql = get_event_registrations_for_user(user_id)
+    sql = get_registered_events(user_id)
     event_registrations = db.execute_query_all(db_conn, sql)
     results = []
     for er in event_registrations:
-        event_id, event_name = er
-        results.append({'event_id': event_id, 'event_name': event_name})
+        event_id, event_name, event_time, cover_photo_url = er
+        results.append({'event_id': event_id,
+                        'event_name': event_name,
+                        'event_date': str(event_time.date()),
+                        'cover_photo_url': cover_photo_url})
 
     response = {'event_registrations': results}
 
