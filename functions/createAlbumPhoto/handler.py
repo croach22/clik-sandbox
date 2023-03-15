@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import logging
+from common.album import get_album_id_for_event
 from common.photo import Photo
 from common import db
 
@@ -15,6 +16,11 @@ max_faces = 200
 
 
 def handle(db_conn, lambda_client, s3_client, payload: dict):
+    event_id = payload.get('event_id')
+    if event_id and not payload.get('album_id'):
+        sql = get_album_id_for_event(event_id)
+        album_id = db.execute_query(db_conn, sql)
+        payload['album_id'] = album_id
     photo = Photo(payload)
 
     sql = photo.to_insert_string()
