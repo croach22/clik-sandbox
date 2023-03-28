@@ -14,7 +14,7 @@ def get_sql(event_id):
 def handle(db_conn, event_id):
     sql = get_sql(event_id)
 
-    res = db.execute_query_all(sql)
+    res = db.execute_query_all(db_conn, sql)
     links = []
     for album_id, photo_id in res:
         links.append(format_link(album_id, photo_id))

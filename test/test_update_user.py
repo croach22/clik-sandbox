@@ -1,18 +1,28 @@
 import json
-from unittest.mock import MagicMock, patch
+
+from common.user import User
 from functions.updateUser.handler import handle
+from test.src.mock_database import TestDatabase
 
 
-def test_user_create():
-    conn = MagicMock()
+class TestUpdateUser(TestDatabase):
+    def test_user_update(self):
+        conn = self.get_conn()
 
-    user_id = 36
-    sub = '3253d3e'
-    phone_number = '1234567889'
+        user_id = 36
+        sub = '3253d3e'
 
-    with patch('common.db.execute_query', return_value=(user_id)) as mock_exec:
+        user = User({'user_id': user_id, 'sub': sub})
+        self.run_sql(user.to_insert_string(), fetch=False)
+
+        phone_number = '1234567889'
+
         ret = handle(conn, sub, phone_number)
-        mock_exec.assert_called_once()
 
-    assert ret.get("statusCode") == 200
-    assert json.loads(ret.get("body")) == {'user_id': user_id}
+        assert ret.get("statusCode") == 200
+        assert json.loads(ret.get("body")) == {'user_id': user_id}
+
+        ret = self.run_sql("SELECT id, sub FROM users WHERE phone_number='%s'" % phone_number)
+        self.assertEqual(len(ret), 1)
+        self.assertEqual(ret[0][0], user_id)
+        self.assertEqual(ret[0][1], sub)

@@ -31,3 +31,8 @@ To check documentation, `python3 clik_cli.py -h`
 
 # Testing
 To run tests: `make test`
+Before testing, run `export LDFLAGS="-L/opt/homebrew/opt/libpq/lib"` or add this line to your .bashrc/.zshrc file
+
+# Troubleshooting
+- "could not create shared memory segment" postgres error when running tests locally
+  - increase shmall size `sudo sysctl -w kern.sysv.shmall=65536`

@@ -34,7 +34,7 @@ def quoted(val):
 
 class Photo:
 
-    def __init__(self, dict_in):
+    def __init__(self, dict_in: dict):
         self.album_id = dict_in.get('album_id')
         self.user_id = dict_in.get('user_id')
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
