@@ -1,30 +1,42 @@
+import datetime
 from unittest.mock import MagicMock, patch
-from functions.sendMatches.handler import handle
+
+from common.album import Album
+from common.face_match import FaceMatch
+from common.photo import Photo
+from common.user import User
+from functions.sendMatches.handler import handle, get_body
 from collections import namedtuple
 
+from test.src.mock_database import TestDatabase
 
 Twilio_Message = namedtuple("Twilio_Message", ["error_code"])
 
 
-@patch('functions.sendMatches.handler.update_delivery_status')
-@patch('functions.sendMatches.handler.has_sent_match')
-@patch('functions.sendMatches.handler.get_phone_number')
-@patch('functions.sendMatches.handler.get_user_to_unsent_matches')
-def test_send_matches(get_user_to_unsent_matches, get_phone_number, has_sent_match, update_delivery_status):
-    conn = MagicMock()
-    twilio = MagicMock()
-    twilio.messages.create.return_value = Twilio_Message(False)
+class TestSendMatches(TestDatabase):
+    def test_send_matches(self):
+        conn = self.get_conn()
+        twilio = MagicMock()
+        twilio.messages.create.return_value = Twilio_Message(False)
 
-    phone_number = '877kars4kids'
+        event_id = 3
+        user_id = 36
+        phone_number = '877kars4kids'
 
-    def send_for_1(user_id, db_conn):
-        return True if user_id == '1' else False
+        self.run_sql(
+            "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
+            (event_id, "test_event", datetime.datetime.now()), fetch=False)
+        album_id = self.run_sql(Album("album_one", event_id).to_insert_string())[0][0]
+        photo_id = self.run_sql(Photo(dict(album_id=album_id)).to_insert_string())[0][0]
 
-    get_user_to_unsent_matches.return_value = {'1': ['18', '36'], '2': ['54']}
-    get_phone_number.return_value = phone_number
-    has_sent_match.side_effect = send_for_1
+        user = User({'user_id': user_id, 'phone_number': phone_number})
+        self.run_sql(user.to_insert_string(), fetch=False)
 
-    ret = handle(conn, twilio)
+        fm = FaceMatch(user_id, None, photo_id, 0.9)
+        self.run_sql(fm.to_insert_string(), fetch=False)
 
-    assert ret.get("statusCode") == 200
-    update_delivery_status.assert_called_once_with(['18', '36', '54'], [], conn)
+        ret = handle(conn, twilio)
+
+        assert ret.get("statusCode") == 200
+        message = get_body(True, user_id)
+        twilio.messages.create.assert_called_once_with(body=message, from_='+15617654556', to=phone_number)

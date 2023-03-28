@@ -35,7 +35,7 @@ def select_profile_by_id(user_id: int):
 class User:
 
     def __init__(self, dict_in):
-        self.user_id = dict_in.get('user_id')
+        self.id = dict_in.get('user_id')
         self.first_name = quoted(dict_in.get('first_name'))
         self.last_name = quoted(dict_in.get('last_name'))
         self.email = quoted(dict_in.get('email'))
@@ -68,7 +68,7 @@ class User:
             WHERE id=%s RETURNING id;""" % (self.profile_photo_key,
                                             self.profile_face_id,
                                             self.modified_time,
-                                            self.user_id)
+                                            self.id)
 
         return sql
 
@@ -78,7 +78,7 @@ class User:
             modified_time=%s \
             WHERE id=%s RETURNING id;""" % (self.sub,
                                             self.modified_time,
-                                            self.user_id)
+                                            self.id)
 
         return sql
 

@@ -1,26 +1,28 @@
 import json
 from unittest.mock import MagicMock, patch
+
+from common.user import User
 from functions.getMatches.handler import handle
+from test.src.mock_database import TestDatabase
 
 
-@patch('functions.getMatches.handler.update_delivery_status')
-def test_get_matches(delivery_status_mock):
-    conn = MagicMock()
-    sub = '3dlkd2d'
-    user_id = 54
+class TestGetMatches(TestDatabase):
+    def test_get_matches(self):
+        conn = self.get_conn()
+        sub = '3dlkd2d'
+        user_id = 54
+        event_id = 72
 
-    match_links = ['s3://fun.png', 's3://right.png']
-    user_metadata = ['benjamin', 'button']
+        user = User({'user_id': user_id, 'first_name': 'benjamin', 'last_name': 'button', 'sub': sub})
+        self.run_sql(user.to_insert_string(), fetch=False)
 
-    with patch('functions.getMatches.handler.get_user_match_links', return_value=match_links) as mock_links, \
-            patch('functions.getMatches.handler.get_user_metadata', return_value=user_metadata) as mock_metadata, \
-                patch('common.db.execute_query', return_value=user_id):
-        ret = handle(conn, user_id)
-        mock_links.assert_called_once()
-        mock_metadata.assert_called_once()
-        delivery_status_mock.assert_called_once_with(user_id, conn)
+        match_links = ['s3://fun.png', 's3://right.png']
 
-    assert ret.get("statusCode") == 200
-    payload = json.loads(ret.get("body"))
-    assert payload.get("match_links") == match_links
-    assert payload.get("user_metadata") == {"first_name": user_metadata[0], "last_name": user_metadata[1]}
+        with patch('functions.getMatches.handler.get_user_match_links', return_value=match_links) as mock_links:
+            ret = handle(conn, sub, event_id)
+            mock_links.assert_called_once()
+
+        assert ret.get("statusCode") == 200
+        payload = json.loads(ret.get("body"))
+        assert set(payload.get("match_links")) == set(match_links)
+        assert payload.get("user_metadata") == {"first_name": 'benjamin', "last_name": 'button'}

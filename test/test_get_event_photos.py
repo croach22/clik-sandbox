@@ -1,19 +1,32 @@
+import datetime
 import json
-from unittest.mock import MagicMock, patch
+
+from common.album import Album
+from common.photo import Photo
 from common.user_match_links import format_link
 from functions.getEventPhotos.handler import handle
+from test.src.mock_database import TestDatabase
 
 
-def test_user_create():
-    conn = MagicMock()
-    event_id = 3
+class TestGetEventPhotos(TestDatabase):
+    def test_user_create(self):
+        conn = self.get_conn()
+        event_id = 3
 
-    with patch('common.db.execute_query_all', return_value=[['20', '40'], ['60', '80']]) as mock_exec:
+        self.run_sql(
+            "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
+            (event_id, "test_event", datetime.datetime.now()), fetch=False)
+
+        album_id_1 = self.run_sql(Album("album_one", event_id).to_insert_string())[0][0]
+        album_id_2 = self.run_sql(Album("album_two", event_id).to_insert_string())[0][0]
+
+        photo_id_1 = self.run_sql(Photo(dict(album_id=album_id_1)).to_insert_string())[0][0]
+        photo_id_2 = self.run_sql(Photo(dict(album_id=album_id_2)).to_insert_string())[0][0]
+
         ret = handle(conn, event_id)
-        mock_exec.assert_called_once()
 
-    assert ret.get("statusCode") == 200
-    match_links = json.loads(ret.get("body")).get('match_links')
-    assert len(match_links) == 2
-    assert format_link('20', '40') in match_links
-    assert format_link('60', '80') in match_links
+        assert ret.get("statusCode") == 200
+        match_links = json.loads(ret.get("body")).get('match_links')
+        assert len(match_links) == 2
+        assert format_link(album_id_1, photo_id_1) in match_links
+        assert format_link(album_id_2, photo_id_2) in match_links

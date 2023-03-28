@@ -6,13 +6,13 @@ from unittest.mock import MagicMock
 from moto import mock_s3
 
 
-def connect(*args, **kwargs):
-    return MagicMock()
-
-
-module = type(sys)('psycopg2')
-module.connect = connect
-sys.modules['psycopg2'] = module
+# def connect(*args, **kwargs):
+#     return MagicMock()
+#
+#
+# module = type(sys)('psycopg2')
+# module.connect = connect
+# sys.modules['psycopg2'] = module
 
 
 @pytest.fixture
