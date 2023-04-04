@@ -1,0 +1,37 @@
+var loadFile = function(event) {
+	var image = document.getElementById('output');
+	image.src = URL.createObjectURL(event.target.files[0]);
+};
+
+var processImage = function(event) {
+    console.log("processing image")
+    output = $('#transformed')
+    input = $('#photo')[0]
+	if(input.files && input.files[0]) {
+	    let formData = new FormData();
+	    formData.append('image' , input.files[0]);
+
+	    var options = {}
+	    document.getElementsByName('option').forEach(o => options[o.id] = o.checked);
+	    formData.append('options', JSON.stringify(options))
+          $.ajax({
+            url: 'http://localhost:5000/process', // fix this to your liking
+            type:"POST",
+            data: formData,
+            cache: false,
+            processData:false,
+            contentType:false,
+            error: function(data){
+                console.log("upload error" , data);
+                console.log(data.getAllResponseHeaders());
+            },
+            success: function(data){
+                bytestring = data['image']
+                image = bytestring.split('\'')[1]
+                output.attr('src' , 'data:image/jpeg;base64,'+image)
+            }
+        });
+	} else {
+	    alert("Please add an image file for processing")
+	}
+};
