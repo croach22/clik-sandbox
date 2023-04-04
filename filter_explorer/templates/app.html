@@ -1,0 +1,44 @@
+<head>
+  <title>Filter Explorer</title>
+  	<script
+			  src="https://code.jquery.com/jquery-3.3.1.min.js"
+			  integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
+			  crossorigin="anonymous"></script>
+  <script type="text/javascript" src="static/app.js"></script>
+</head>
+
+<form name="imageConfig" action="/" method="post">
+  <div>
+    <label>Autotone</label>
+    <input type="checkbox" name="option" id="autotone" value="1" checked/>
+  </div>
+  <div>
+    <label>Autocontrast</label>
+    <input type="checkbox" name="option" id="autocontrast" value="2" checked/>
+  </div>
+  <div>
+    <label>Sharpen</label>
+    <input type="checkbox" name="option" id="sharpen" value="3" checked/>
+  </div>
+  <div>
+    <span>
+      Image Upload
+      <input
+        type="file"
+        id="photo"
+        name="photo"
+        accept="image/png, image/jpeg"
+        onchange="loadFile(event)">
+    </span>
+  </div>
+  <button type="button" onclick="processImage()">Process</button>
+</form>
+
+<div>
+  <col>
+    <img id="output" width="40%" />
+  </col>
+  <col>
+    <img id="transformed" width="40%" />
+  </col>
+</div>
