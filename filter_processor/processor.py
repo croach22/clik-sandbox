@@ -14,21 +14,21 @@ logger.setLevel(logging.INFO)
 
 class Processor:
     def __init__(self, cfg: FilterConfig):
-        self.filter_proccess_chain: List[Filter] = []
+        self.filter_process_chain: List[Filter] = []
 
         self.build_filter_process_chain(cfg)
 
     def build_filter_process_chain(self, cfg: FilterConfig):
         if cfg.autotone:
-            self.filter_proccess_chain.append(Autotone())
+            self.filter_process_chain.append(Autotone())
         if cfg.autocontrast:
-            self.filter_proccess_chain.append(Autocontrast())
+            self.filter_process_chain.append(Autocontrast())
         if cfg.sharpen:
-            self.filter_proccess_chain.append(Sharpen())
+            self.filter_process_chain.append(Sharpen())
 
     def process(self, image: Image):
         ret = image
-        for f in self.filter_proccess_chain:
+        for f in self.filter_process_chain:
             ret = f.apply(ret)
 
         return ret

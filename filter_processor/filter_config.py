@@ -17,5 +17,5 @@ def filter_config_decoder(d):
                         d['sharpen'])
 
 
-def from_json(jsonStr: str) -> FilterConfig:
-    return json.loads(jsonStr, object_hook=filter_config_decoder)
+def from_json(json_str: str) -> FilterConfig:
+    return json.loads(json_str, object_hook=filter_config_decoder)
