@@ -37,7 +37,7 @@ Before testing, run `export LDFLAGS="-L/opt/homebrew/opt/libpq/lib"` or add this
 1) Activate virtual environment: `source env/bin/activate`
 2) Install dependencies: `pip install -r requirements.txt`
 3) Navigate to the filter_explorer directory: `cd filter_explorer`
-4) Start flask webserver: `flask run`
+4) Start flask webserver: `flask run --debug`
 5) Go to your browser and navigate to: `http://localhost:5000/`
 
 # Adding a new image filter

@@ -1,7 +1,7 @@
 import logging
 from flask import Flask, json, render_template, request
 
-from filter_processor.filter_config import from_json, from_form_data
+from filter_processor.filter_config import from_json
 from filter_processor.processor import Processor
 
 from PIL import Image
