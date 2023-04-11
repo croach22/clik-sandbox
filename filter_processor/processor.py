@@ -8,6 +8,7 @@ from filter_processor.filter import Filter
 from PIL import Image
 
 from filter_processor.filters.sharpen import Sharpen
+from filter_processor.filters.vintage import Vintage
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -25,6 +26,8 @@ class Processor:
             self.filter_process_chain.append(Autocontrast())
         if cfg.sharpen:
             self.filter_process_chain.append(Sharpen())
+        if cfg.vintage:
+            self.filter_process_chain.append(Vintage())
 
     def process(self, image: Image):
         ret = image

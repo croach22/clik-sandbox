@@ -5,16 +5,19 @@ class FilterConfig:
     def __init__(self,
                  autotone: bool,
                  autocontrast: bool,
-                 sharpen: bool):
+                 sharpen: bool,
+                 vintage: bool):
         self.autotone = autotone
         self.autocontrast = autocontrast
         self.sharpen = sharpen
+        self.vintage = vintage
 
 
 def filter_config_decoder(d):
     return FilterConfig(d['autotone'],
                         d['autocontrast'],
-                        d['sharpen'])
+                        d['sharpen'],
+                        d['vintage'])
 
 
 def from_json(json_str: str) -> FilterConfig:
