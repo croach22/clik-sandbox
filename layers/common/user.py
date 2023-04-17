@@ -26,6 +26,14 @@ def select_by_sub(sub: str):
     return sql
 
 
+def select_by_phone_number(phone_number: str):
+    sql = """SELECT id, user_pool  FROM users 
+                WHERE phone_number = '%s'
+                ORDER BY id DESC""" % phone_number
+
+    return sql
+
+
 def select_profile_by_id(user_id: int):
     sql = """SELECT email, profile_photo_key FROM users WHERE id = %s""" % user_id
 
@@ -43,6 +51,7 @@ class User:
         self.profile_photo_key = quoted(dict_in.get('profile_photo_key'))
         self.profile_face_id = quoted(dict_in.get('profile_face_id'))
         self.sub = quoted(dict_in.get('sub'))
+        self.user_pool = quoted(dict_in.get('user_pool'))
         self.user_type_id = dict_in.get('user_type_id') or 1
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
         self.modified_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
@@ -75,8 +84,10 @@ class User:
     def to_update_sub_string(self):
         sql = """UPDATE users SET \
             sub=%s, 
+            user_pool=%s,
             modified_time=%s \
             WHERE id=%s RETURNING id;""" % (self.sub,
+                                            self.user_pool,
                                             self.modified_time,
                                             self.id)
 
