@@ -159,7 +159,7 @@ def detect_faces(collection_id, bucket, keys):
             face_matches = response['FaceDetails']
             print('Found %s face for %s' % (len(face_matches), k))
         except Exception as e:
-            print("Can't process %s" % k)
+            print("Can't process %s, %s" % (k, e))
 
 
 def main():
@@ -176,7 +176,8 @@ def main():
     # delete_face_in_collection(profile_collection_id, bucket, photo, s3_range_to_delete=range(1101, 2059), face_id='a032b593-5432-40c3-8b05-d679c8618f2e')
     # delete_face_in_collection(profile_collection_id, bucket, photo, face_id='99c1d47a-06dd-43ae-a9e9-88494ee94ea0')
 
-    detect_faces(profile_collection_id, bucket='clikprofileimages', keys=map(lambda n: str(n) + '.png', range(600, 650)))
+    detect_faces(profile_collection_id, bucket='clikprofileimages', keys=["1429.png", "1431.png", "1433.png"])
+    # detect_faces(profile_collection_id, bucket='clikprofileimages', keys=map(lambda n: str(n) + '.png', range(600, 650)))
 
 
 if __name__ == "__main__":

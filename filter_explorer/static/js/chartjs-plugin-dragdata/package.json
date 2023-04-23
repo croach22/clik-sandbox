@@ -1,0 +1,77 @@
+{
+  "_from": "chartjs-plugin-dragdata",
+  "_id": "chartjs-plugin-dragdata@2.2.5",
+  "_inBundle": false,
+  "_integrity": "sha512-Q/wuzWVhKS5TJEGJbDxuw/z4sXh9sDaMgC9A4X2NWpThO5rKi71NfLbxo/OICPbI5e/z5lAHPdJYKzRFb1fcxA==",
+  "_location": "/chartjs-plugin-dragdata",
+  "_phantomChildren": {},
+  "_requested": {
+    "type": "tag",
+    "registry": true,
+    "raw": "chartjs-plugin-dragdata",
+    "name": "chartjs-plugin-dragdata",
+    "escapedName": "chartjs-plugin-dragdata",
+    "rawSpec": "",
+    "saveSpec": null,
+    "fetchSpec": "latest"
+  },
+  "_requiredBy": [
+    "#USER",
+    "/"
+  ],
+  "_resolved": "https://registry.npmjs.org/chartjs-plugin-dragdata/-/chartjs-plugin-dragdata-2.2.5.tgz",
+  "_shasum": "478085e7f87650c0dc6564b990236d7fc6447030",
+  "_spec": "chartjs-plugin-dragdata",
+  "_where": "/Users/rhorwitz/personal/clik/clik/filter_explorer/static",
+  "author": {
+    "name": "Christoph Pahmeyer",
+    "email": "christoph.pahmeyer@ilr.uni-bonn.de"
+  },
+  "browser": "dist/chartjs-plugin-dragdata.min.js",
+  "bugs": {
+    "url": "https://github.com/chrispahm/chartjs-plugin-dragdata/issues"
+  },
+  "bundleDependencies": false,
+  "dependencies": {
+    "chart.js": "^3.9.1",
+    "d3-drag": "^3.0.0",
+    "d3-selection": "^3.0.0"
+  },
+  "deprecated": false,
+  "description": "Draggable data points for Chart.js",
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^23.0.3",
+    "@rollup/plugin-node-resolve": "^15.0.1",
+    "@rollup/plugin-terser": "^0.1.0",
+    "eslint": "^8.28.0",
+    "eslint-config-standard": "^17.0.0",
+    "eslint-plugin-import": "^2.26.0",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-promise": "^6.1.1",
+    "playwright": "^1.28.1",
+    "rollup": "^3.5.0"
+  },
+  "homepage": "https://github.com/chrispahm/chartjs-plugin-dragdata#readme",
+  "keywords": [
+    "chartjs",
+    "plugin",
+    "drag",
+    "draggable",
+    "data"
+  ],
+  "license": "MIT",
+  "main": "dist/chartjs-plugin-dragdata.js",
+  "module": "dist/chartjs-plugin-dragdatas.esm.js",
+  "name": "chartjs-plugin-dragdata",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrispahm/chartjs-plugin-dragdata.git"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "pretest": "npm run build",
+    "test": "node test/test.js"
+  },
+  "version": "2.2.5"
+}

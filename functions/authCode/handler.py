@@ -1,6 +1,7 @@
 import json
 import logging
 import phonenumbers
+from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -21,24 +22,31 @@ def handle(cognito_client,
 
     normalized_phone_number = normalize_phone_number(phone_number)
 
-    resp = cognito_client.respond_to_auth_challenge(ChallengeName="CUSTOM_CHALLENGE",
-                                                    ClientId=client_id,
-                                                    Session=session,
-                                                    ChallengeResponses={
-                                                        "USERNAME": normalized_phone_number,
-                                                        "ANSWER": auth_code
-                                                    })
+    access_token, next_session, error_msg = None, None, None
+    try:
+        response = cognito_client.respond_to_auth_challenge(ChallengeName="CUSTOM_CHALLENGE",
+                                                            ClientId=client_id,
+                                                            Session=session,
+                                                            ChallengeResponses={
+                                                                "USERNAME": normalized_phone_number,
+                                                                "ANSWER": auth_code
+                                                            })
 
-    access_token = None
-    auth_result = resp.get("AuthenticationResult")
-    if auth_result:
-        access_token = auth_result.get("AccessToken")
-    session = resp.get("Session")
+        auth_result = response.get("AuthenticationResult")
+        if auth_result:
+            access_token = auth_result.get("AccessToken")
+        next_session = response.get("Session")
+    except ClientError as e:
+        error_code = e.response.get('Error').get('Code')
+        error_msg = e.response.get('Error').get('Message')
+        logger.warning("Error when responding to auth challenge, code=%s, message=%s" % (error_code, error_msg))
 
     # return session
     return {
-        'statusCode': 200,
-        'body': json.dumps({"session": session, "access_token": access_token})
+        'statusCode': 400 if error_msg else 200,
+        'body': json.dumps({"session": next_session,
+                            "access_token": access_token,
+                            "error_msg": error_msg})
     }
 
 
