@@ -1,6 +1,6 @@
 import json
-from common import db, db_secret_manager
 import logging
+from common import db, db_secret_manager
 from handler import handle
 
 logger = logging.getLogger()

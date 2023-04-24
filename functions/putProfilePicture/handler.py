@@ -41,7 +41,7 @@ def handle(db_conn,
 
         response = rekognition_client.detect_faces(Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}})
         face_records = response['FaceDetails']
-        if len(face_records) != 1:
+        if len(face_records) < 1:
             logger.error("Not enough faces in image")
             return {
                 'statusCode': 400,

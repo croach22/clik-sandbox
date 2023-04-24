@@ -7,6 +7,7 @@ from filter_processor.filters.autotone import Autotone
 from filter_processor.filter import Filter
 from PIL import Image
 
+from filter_processor.filters.point_curve import PointCurve
 from filter_processor.filters.sharpen import Sharpen
 from filter_processor.filters.vintage import Vintage
 
@@ -28,6 +29,8 @@ class Processor:
             self.filter_process_chain.append(Sharpen())
         if cfg.vintage:
             self.filter_process_chain.append(Vintage())
+        if cfg.point_curve:
+            self.filter_process_chain.append(PointCurve(cfg.point_curve))
 
     def process(self, image: Image):
         ret = image

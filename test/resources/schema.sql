@@ -23,7 +23,8 @@ create table if not exists users
     profile_face_id   varchar(255)
         constraint unique_face_id
             unique,
-    sub               varchar
+    sub               varchar,
+    user_pool         varchar
 );
 
 create table if not exists events
