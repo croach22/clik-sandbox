@@ -9,7 +9,6 @@ class PointCurve(Filter):
 
     def apply(self, image: Image):
         print(self.point_curve)
-        # point_curve = [(0, 0), (64, 64), (128, 128), (192, 192), (255, 255)]
 
         # Create a lookup table for the point curve
         lut = []
