@@ -22,6 +22,7 @@ var processImage = function(event) {
         // Build config json
 	    var options = {}
 	    document.getElementsByName('option').forEach(o => options[o.id] = o.checked);
+	    document.getElementsByName('slider').forEach(o => options[o.id] = o.value);
 	    if (options['point_curve_enabled'] === true) {
 	        options['point_curve'] = points
 	    }
