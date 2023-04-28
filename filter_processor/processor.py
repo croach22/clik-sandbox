@@ -9,6 +9,8 @@ from PIL import Image
 
 from filter_processor.filters.point_curve import PointCurve
 from filter_processor.filters.sharpen import Sharpen
+from filter_processor.filters.temperature import Temperature
+from filter_processor.filters.tint import Tint
 from filter_processor.filters.vintage import Vintage
 
 logger = logging.getLogger()
@@ -29,6 +31,10 @@ class Processor:
             self.filter_process_chain.append(Sharpen())
         if cfg.vintage:
             self.filter_process_chain.append(Vintage())
+        if cfg.temperature:
+            self.filter_process_chain.append(Temperature(cfg.temperature))
+        if cfg.tint:
+            self.filter_process_chain.append(Tint(cfg.tint))
         if cfg.point_curve:
             self.filter_process_chain.append(PointCurve(cfg.point_curve))
 
