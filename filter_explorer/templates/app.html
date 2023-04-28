@@ -7,6 +7,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-dragdata@2.2.3/dist/chartjs-plugin-dragdata.min.js"></script>
   <script type="text/javascript" src="static/app.js"></script>
+  <script type="text/javascript" src="static/imagesArray.js"></script>
   <script type="module" src="static/pointCurve.js"></script>
 </head>
 
@@ -49,18 +50,19 @@
         type="file"
         id="photo"
         name="photo"
-        accept="image/png, image/jpeg"
-        onchange="loadFile(event)">
+        accept="image/png, image/jpg, image/jpeg"
+        onchange="loadImages(event)"
+        multiple>
     </span>
   </div>
   <button type="button" onclick="processImage()">Process</button>
 </form>
 
-<div>
-  <col>
-    <img id="output" width="40%" />
+<table>
+  <col style="width:40%">
+    <output id="inputImages"></output>
   </col>
   <col>
-    <img id="transformed" width="40%" />
+    <output id="outputImages"></output>
   </col>
-</div>
+</table>
