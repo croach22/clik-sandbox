@@ -6,26 +6,16 @@ var loadFile = function(event) {
 var processImage = function(event) {
     console.log("processing image")
 
-    output = $('#transformed')
-    input = $('#photo')[0]
+    const output = document.querySelector('#outputImages')
+    const input = document.querySelector("#photo")
 
-    var chartData = window.test.data;
-    var points = []
-    for (let i = 0; i < chartData.labels.length; i++) {
-        points.push([chartData.labels[i], chartData.datasets[0].data[i]]);
-    }
+    var options = buildOptions()
 
-	if(input.files && input.files[0]) {
-	    let formData = new FormData();
-	    formData.append('image' , input.files[0]);
-
-        // Build config json
-	    var options = {}
-	    document.getElementsByName('option').forEach(o => options[o.id] = o.checked);
-	    document.getElementsByName('slider').forEach(o => options[o.id] = o.value);
-	    if (options['point_curve_enabled'] === true) {
-	        options['point_curve'] = points
-	    }
+    let numProcessed = 0
+    let outputHTMLArr = Array(input.files.length)
+    Array.from(input.files).forEach((image, index) => {
+        let formData = new FormData();
+	    formData.append('image' , image);
 
 	    formData.append('options', JSON.stringify(options))
           $.ajax({
@@ -42,10 +32,34 @@ var processImage = function(event) {
             success: function(data){
                 bytestring = data['image']
                 image = bytestring.split('\'')[1]
-                output.attr('src' , 'data:image/jpeg;base64,'+image)
+                outputHTML = `<div class="image">
+                                <img src="data:image/jpeg;base64,${image}" alt="image" width="90%">
+                               </div>`
+                outputHTMLArr[index] = outputHTML
+                numProcessed += 1
+                if (numProcessed === input.files.length) {
+                    output.innerHTML = outputHTMLArr.join('')
+                }
             }
         });
-	} else {
-	    alert("Please add an image file for processing")
-	}
+    })
+
 };
+
+var buildOptions = function() {
+    // Build config json
+    var options = {}
+    document.getElementsByName('option').forEach(o => options[o.id] = o.checked);
+    document.getElementsByName('slider').forEach(o => options[o.id] = o.value);
+
+    if (options['point_curve_enabled'] === true) {
+        var chartData = window.test.data;
+        var points = []
+        for (let i = 0; i < chartData.labels.length; i++) {
+            points.push([chartData.labels[i], chartData.datasets[0].data[i]]);
+        }
+        options['point_curve'] = points
+    }
+
+    return options
+}

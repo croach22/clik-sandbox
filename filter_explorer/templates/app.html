@@ -1,12 +1,18 @@
 <head>
   <title>Filter Explorer</title>
-  	<script
+  <!-- Dependencies -->
+  <script
 			  src="https://code.jquery.com/jquery-3.3.1.min.js"
 			  integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
 			  crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-dragdata@2.2.3/dist/chartjs-plugin-dragdata.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.6.0/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+  <!-- Scripts -->
   <script type="text/javascript" src="static/app.js"></script>
+  <script type="text/javascript" src="static/imagesArray.js"></script>
   <script type="module" src="static/pointCurve.js"></script>
 </head>
 
@@ -49,18 +55,22 @@
         type="file"
         id="photo"
         name="photo"
-        accept="image/png, image/jpeg"
-        onchange="loadFile(event)">
+        accept="image/png, image/jpg, image/jpeg"
+        onchange="loadImages(event)"
+        multiple>
     </span>
   </div>
   <button type="button" onclick="processImage()">Process</button>
+  <button type="button" onclick="downloadImages()">Download Processed Images</button>
 </form>
 
-<div>
-  <col>
-    <img id="output" width="40%" />
-  </col>
-  <col>
-    <img id="transformed" width="40%" />
-  </col>
+<div class="row">
+  <div class="column" style="width: 50%; float: left">
+    <label>Raw Images</label>
+    <output id="inputImages"></output>
+  </div>
+  <div class="column" style="width: 50%; float: left">
+    <label>Processed Images</label>
+    <output id="outputImages"></output>
+  </div>
 </div>
