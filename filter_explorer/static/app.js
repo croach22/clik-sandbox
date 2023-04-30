@@ -7,13 +7,13 @@ var processImage = function(event) {
     console.log("processing image")
 
     const output = document.querySelector('#outputImages')
-    const inputContainer = document.querySelector("#inputImages")
-    const input = inputContainer.querySelectorAll("div.image")
+    const input = document.querySelector("#photo")
 
     var options = buildOptions()
 
-    let outputHTML = ""
-    input.files.forEach((image, index) => {
+    let numProcessed = 0
+    let outputHTMLArr = Array(input.files.length)
+    Array.from(input.files).forEach((image, index) => {
         let formData = new FormData();
 	    formData.append('image' , image);
 
@@ -32,15 +32,18 @@ var processImage = function(event) {
             success: function(data){
                 bytestring = data['image']
                 image = bytestring.split('\'')[1]
-//                output.attr('src' , 'data:image/jpeg;base64,'+image)
-                outputHTML += `<div class="image">
-                                <img src="${URL.createObjectURL(image)}" alt="image" width="40%">
-                                <span onclick="deleteImage(${index})">&times;</span>
+                outputHTML = `<div class="image">
+                                <img src="data:image/jpeg;base64,${image}" alt="image" width="90%">
                                </div>`
+                outputHTMLArr[index] = outputHTML
+                numProcessed += 1
+                if (numProcessed === input.files.length) {
+                    output.innerHTML = outputHTMLArr.join('')
+                }
             }
         });
     })
-    output.innerHTML = outputHTML
+
 };
 
 var buildOptions = function() {
