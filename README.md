@@ -31,7 +31,10 @@ To check documentation, `python3 clik_cli.py -h`
 
 # Testing
 To run tests: `make test`
-Before testing, run `export LDFLAGS="-L/opt/homebrew/opt/libpq/lib"` or add this line to your .bashrc/.zshrc file
+Before testing:
+ - run `export LDFLAGS="-L/opt/homebrew/opt/libpq/lib"` or add this line to your .bashrc/.zshrc file
+ - and then `pip install -r test/resources/requirements.txt`
+
 
 # Running Filter Explorer
 1) Activate virtual environment: `source env/bin/activate`

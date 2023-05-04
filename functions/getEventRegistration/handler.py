@@ -22,11 +22,12 @@ def handle(db_conn, sub: str):
     event_registrations = db.execute_query_all(db_conn, sql)
     results = []
     for er in event_registrations:
-        event_id, event_name, event_time, cover_photo_url = er
+        event_id, event_name, event_time, cover_photo_url, access_level = er
         results.append({'event_id': event_id,
                         'event_name': event_name,
                         'event_date': str(event_time.date()),
-                        'cover_photo_url': cover_photo_url})
+                        'cover_photo_url': cover_photo_url,
+                        'access_level': access_level})
 
     response = {'event_registrations': results}
 

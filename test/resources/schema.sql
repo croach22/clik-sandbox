@@ -91,6 +91,7 @@ create table if not exists event_registrations
     user_id      integer
         references users,
     created_time timestamp,
+    access_level varchar(255) default 'read',
     constraint registration_unique
         unique (user_id, event_id)
 );

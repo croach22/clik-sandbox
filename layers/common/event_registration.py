@@ -1,8 +1,10 @@
 import datetime
 
+from common.access_level import AccessLevel
+
 
 def get_registered_events(user_id):
-    sql = """SELECT e.id, e.name, e.event_time, e.cover_photo_url
+    sql = """SELECT e.id, e.name, e.event_time, e.cover_photo_url, er.access_level
                 FROM event_registrations er 
                 INNER JOIN events e on e.id = er.event_id 
                 WHERE user_id = %s;""" % user_id
@@ -21,9 +23,10 @@ def get_non_registered_events(user_id: int):
 
 class EventRegistration:
 
-    def __init__(self, event_id: int, user_id: int):
+    def __init__(self, event_id: int, user_id: int, access_level: str = AccessLevel.READ):
         self.event_id = event_id
         self.user_id = user_id
+        self.access_level = access_level
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
 
     # Insert if unique, returns event_registration id
