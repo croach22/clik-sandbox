@@ -23,10 +23,10 @@ def get_non_registered_events(user_id: int):
 
 class EventRegistration:
 
-    def __init__(self, event_id: int, user_id: int, access_level: str = AccessLevel.READ):
+    def __init__(self, event_id: int, user_id: int, access_level: AccessLevel):
         self.event_id = event_id
         self.user_id = user_id
-        self.access_level = access_level
+        self.access_level = access_level.value
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
 
     # Insert if unique, returns event_registration id
