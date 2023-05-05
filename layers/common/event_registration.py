@@ -23,7 +23,7 @@ def get_non_registered_events(user_id: int):
 
 class EventRegistration:
 
-    def __init__(self, event_id: int, user_id: int, access_level: AccessLevel):
+    def __init__(self, event_id: int, user_id: int, access_level: AccessLevel = AccessLevel.READ):
         self.event_id = event_id
         self.user_id = user_id
         self.access_level = access_level.value
