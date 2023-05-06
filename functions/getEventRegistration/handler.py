@@ -25,7 +25,7 @@ def handle(db_conn, sub: str):
         event_id, event_name, event_time, cover_photo_url, access_level = er
         results.append({'event_id': event_id,
                         'event_name': event_name,
-                        'event_date': str(event_time.date()),
+                        'event_date': str(event_time.date()) if event_time else None,
                         'cover_photo_url': cover_photo_url,
                         'access_level': access_level})
 
