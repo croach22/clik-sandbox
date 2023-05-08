@@ -8,7 +8,7 @@ certifi==2022.12.7
 cffi==1.15.1
 charset-normalizer==2.1.1
 click==8.1.3
--e git+ssh://git@github.com/horwreed/clik.git@76e36629fad1de43ea547b63d448ec81b6d08e79#egg=common
+-e git+ssh://git@github.com/horwreed/clik.git@5c43e918a41395b9a679717eb57544b0da1efff0#egg=common
 cryptography==39.0.0
 exceptiongroup==1.1.0
 Flask==2.2.3
@@ -19,7 +19,6 @@ itsdangerous==2.1.2
 Jinja2==3.1.2
 jmespath==1.0.1
 MarkupSafe==2.1.2
-numpy==1.21.1
 packaging==23.0
 pg8000==1.29.4
 phonenumbers==8.13.9

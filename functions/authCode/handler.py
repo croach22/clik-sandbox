@@ -1,4 +1,5 @@
 import json
+import jwt
 import logging
 import phonenumbers
 from botocore.exceptions import ClientError
@@ -22,7 +23,7 @@ def handle(cognito_client,
 
     normalized_phone_number = normalize_phone_number(phone_number)
 
-    access_token, next_session, error_msg = None, None, None
+    access_token, cognito_groups, next_session, error_msg = None, None, None, None
     try:
         response = cognito_client.respond_to_auth_challenge(ChallengeName="CUSTOM_CHALLENGE",
                                                             ClientId=client_id,
@@ -35,6 +36,9 @@ def handle(cognito_client,
         auth_result = response.get("AuthenticationResult")
         if auth_result:
             access_token = auth_result.get("AccessToken")
+            if access_token:
+                decoded_token = jwt.decode(access_token, algorithms=["RS256"], options={"verify_signature": False})
+                cognito_groups = decoded_token.get("cognito:groups")
         next_session = response.get("Session")
     except ClientError as e:
         error_code = e.response.get('Error').get('Code')
@@ -46,6 +50,7 @@ def handle(cognito_client,
         'statusCode': 400 if error_msg else 200,
         'body': json.dumps({"session": next_session,
                             "access_token": access_token,
+                            "cognito_groups": cognito_groups,
                             "error_msg": error_msg})
     }
 
