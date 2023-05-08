@@ -1,5 +1,5 @@
 import json
-import jwt
+import cognitojwt
 import logging
 import phonenumbers
 from botocore.exceptions import ClientError
@@ -37,8 +37,7 @@ def handle(cognito_client,
         if auth_result:
             access_token = auth_result.get("AccessToken")
             if access_token:
-                decoded_token = jwt.decode(access_token, algorithms=["RS256"], options={"verify_signature": False})
-                cognito_groups = decoded_token.get("cognito:groups")
+                cognito_groups = get_cognito_groups(client_id, access_token)
         next_session = response.get("Session")
     except ClientError as e:
         error_code = e.response.get('Error').get('Code')
@@ -62,3 +61,17 @@ def is_valid_phone_number(phone_number: phonenumbers.PhoneNumber) -> bool:
 
 def normalize_phone_number(phone_number: phonenumbers.PhoneNumber) -> str:
     return phonenumbers.format_number(phone_number, phonenumbers.PhoneNumberFormat.E164)
+
+def get_cognito_groups(userpool_id: str, token: str):
+    try:
+        decoded_token = cognitojwt.decode(
+            token,
+            region='us-east-1',
+            userpool_id=userpool_id
+        )
+        groups = decoded_token.get('cognito:groups', [])
+        return groups
+    except cognitojwt.exceptions.CognitoJWTException as e:
+        # Handle token decoding error
+        logger.warning("Invalid token:", str(e))
+        return []
