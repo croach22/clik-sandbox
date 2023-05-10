@@ -27,7 +27,7 @@ class TestEventRegistration(TestDatabase):
             "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
             (event_id, event_name, datetime.datetime.now()), fetch=False)
 
-        _ = create_event_registration_handle(conn, sub, event_id)
+        _ = create_event_registration_handle(conn, sub, event_id, AccessLevel.EDI)
         ret = get_event_registration_handle(conn, sub)
 
         assert ret.get("statusCode") == 200
@@ -36,4 +36,4 @@ class TestEventRegistration(TestDatabase):
         reg = resp_body['event_registrations'][0]
         assert reg.get("event_id") == event_id
         assert reg.get("event_name") == event_name
-        assert reg.get("access_level") == AccessLevel.READ.value
+        assert reg.get("access_level") == AccessLevel.EDIT.value

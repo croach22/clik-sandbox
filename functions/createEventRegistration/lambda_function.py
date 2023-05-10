@@ -1,6 +1,8 @@
 import json
 from common import db, db_secret_manager
 import logging
+
+from common.access_level import AccessLevel
 from handler import handle
 
 logger = logging.getLogger()
@@ -39,5 +41,6 @@ def lambda_handler(event, context):
 
     payload = json.loads(event.get("body"))
     event_id = payload.get("event_id")
+    access_level = AccessLevel(payload.get("access_level") or "read")
 
-    return handle(db_conn, sub, event_id)
+    return handle(db_conn, sub, event_id, access_level)

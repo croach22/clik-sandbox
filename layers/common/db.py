@@ -23,6 +23,7 @@ def get_conn(db_config):
         sys.exit()
 
 
+# Fetches single value from single row and returns that value
 def execute_query(conn, query):
     cur = conn.cursor()
     cur.execute(query)
@@ -34,13 +35,14 @@ def execute_query(conn, query):
 
     return ret
 
-
+# No fetch done as there are no results for these queries, think writes
 def execute_query_no_fetch(conn, query):
     cur = conn.cursor()
     cur.execute(query)
     conn.commit()
     cur.close()
 
+# Fetch all results
 def execute_query_all(conn, query):
     cur = conn.cursor()
     cur.execute(query)
