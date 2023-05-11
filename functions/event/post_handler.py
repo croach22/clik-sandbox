@@ -8,6 +8,7 @@ import string
 from common.access_level import AccessLevel
 from common.event import Event
 import common.db as db
+import event_input_model
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -25,36 +26,35 @@ def handle(db_conn,
            sub: str,
            event_payload: dict):
     # TODO::
-    # 1) Handle image properly --> DONE
-    # 2) Write test for create
-    # 3) Make sure we are handling timestamps correctly
-    # 4) Create album for event, call lambda client probably - Lambda call
-    # 5) Add event registration for user with access permission - Lambda call
+    # 1) Modify create album to not have to worry about acls, might be a significant refactor
+    # 2) Deploy to layer and event function
+    #   a) New events function
+    #   b) Create Event registration function
+    # 3) Integration testing
+    # 4) Add appropriate authorizers, ABAC and RBAC
+    event_model = event_input_model.EventModel(**event_payload)
 
-    # Extras I would love to do
-    # - Validate payload
-    # - Refactor s3 composition, would probably need some scoping
-    cover_photo = event_payload.get("cover_photo")
-    cover_photo_f = io.BytesIO(base64.b64decode(cover_photo))
+    if event_model.cover_photo:
+        cover_photo_f = io.BytesIO(base64.b64decode(event_model.cover_photo))
 
-    try:
-        logger.info("Uploading cover photo for %s" % sub)
-        s3_key = ''.join(random.choices(string.ascii_uppercase +
-                                        string.digits, k=key_len)) + '.png'
-        s3_client.upload_fileobj(Fileobj=cover_photo_f,
-                                 Bucket=bucket,
-                                 Key=s3_key)
-        cover_photo_url = "https://%s.s3.amazonaws.com/%s" % (bucket, s3_key)
-        event_payload["cover_photo_url"] = cover_photo_url
-    except Exception as e:
-        logger.error("Unable to update cover photo, e=%s" % e)
+        try:
+            logger.info("Uploading cover photo for %s" % sub)
+            s3_key = ''.join(random.choices(string.ascii_uppercase +
+                                            string.digits, k=key_len)) + '.png'
+            s3_client.upload_fileobj(Fileobj=cover_photo_f,
+                                     Bucket=bucket,
+                                     Key=s3_key)
+            cover_photo_url = "https://%s.s3.amazonaws.com/%s" % (bucket, s3_key)
+            event_model.cover_photo_url = cover_photo_url
+        except Exception as e:
+            logger.error("Unable to update cover photo, e=%s" % e)
 
-    event = Event(event_payload)
+    event = Event(event_model.dict())
 
     try:
         event_id = db.execute_query(db_conn, event.to_insert_string())
     except Exception as error:
-        logger.info("Unable to create album, e=%s" % error)
+        logger.info("Unable to create event, e=%s" % error)
         return {
             'statusCode': 500,
             'body': json.dumps('Server failed to create album')

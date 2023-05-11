@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 from common.access_level import AccessLevel
 from common.user import User
-from functions.events import get_handler, post_handler
+from functions.event import get_handler, post_handler
 from test.src.mock_database import TestDatabase
 
 

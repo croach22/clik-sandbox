@@ -1,10 +1,12 @@
-import boto3
 import json
 import logging
 
-import common.db_secret_manager as db_secret_manager
+import boto3
+
 import common.db as db
-from functions.events import get_handler, post_handler
+import common.db_secret_manager as db_secret_manager
+import get_handler
+import post_handler
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -16,7 +18,8 @@ lambda_client = boto3.client('lambda')
 s3_client = boto3.client('s3')
 
 def lambda_handler(event, context):
-    logger.info("Retrieving events")
+    logger.info("Event endpoint")
+    logger.info(event)
     sub = None
     try:
         sub = event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]
@@ -29,7 +32,8 @@ def lambda_handler(event, context):
             'body': json.dumps({'message': 'Unauthorized'})
         }
 
-    http_method = event["httpMethod"]
+    http_method = event['requestContext']['http']['method']
+    logger.info("%s events" % http_method)
     if http_method == "GET":
         event_id = event["queryStringParameters"]['event_id']
         return get_handler.handle(db_conn, sub, event_id)
