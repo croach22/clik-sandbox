@@ -25,7 +25,6 @@ def handle(conn, s3_client, name: str, event_id: int):
 
     bucket_key = album_bucket_prefix + str(album_id)
     s3_client.create_bucket(Bucket=bucket_key)
-    s3_client.put_bucket_policy(Bucket=bucket_key, Policy=public_read_policy(bucket_key))
 
     response = {'album_id': album_id}
 

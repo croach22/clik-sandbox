@@ -7,6 +7,7 @@ import common.db as db
 import common.db_secret_manager as db_secret_manager
 import get_handler
 import post_handler
+import put_handler
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -41,10 +42,8 @@ def lambda_handler(event, context):
         payload = json.loads(event.get("body"))
         return post_handler.handle(db_conn, s3_client, lambda_client, sub, payload)
     elif http_method == "PUT":
-        return {
-            'statusCode': 400,
-            'body': 'Unsupported HTTP method.'
-        }
+        payload = json.loads(event.get("body"))
+        return put_handler.handle(db_conn, s3_client, sub, payload)
     elif http_method == "DELETE":
         return {
             'statusCode': 400,

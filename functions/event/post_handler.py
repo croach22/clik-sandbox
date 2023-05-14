@@ -8,7 +8,7 @@ import string
 from common.access_level import AccessLevel
 from common.event import Event
 import common.db as db
-import event_input_model
+from . import event_input_model
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -52,7 +52,7 @@ def handle(db_conn,
     event = Event(event_model.dict())
 
     try:
-        event_id = db.execute_query(db_conn, event.to_insert_string())
+        event_id = db.execute_sanitized_query(db_conn, event.to_insert_query(), fetch=db.FetchMethod.ONE)
     except Exception as error:
         logger.info("Unable to create event, e=%s" % error)
         return {
