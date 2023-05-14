@@ -12,7 +12,7 @@ class EventModel(BaseModel):
     displayable: Optional[bool]
     event_time: Optional[datetime]
 
-    @validator('*')
+    @validator('*', pre=True)
     def null_str(cls, v):
         if v == "null" or v == "":
             return None

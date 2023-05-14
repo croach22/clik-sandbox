@@ -5,10 +5,9 @@ import logging
 import random
 import string
 
-from common.access_level import AccessLevel
 from common.event import Event
 import common.db as db
-from . import event_input_model
+import event_input_model
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

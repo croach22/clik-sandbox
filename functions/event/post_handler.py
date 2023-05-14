@@ -8,7 +8,7 @@ import string
 from common.access_level import AccessLevel
 from common.event import Event
 import common.db as db
-from . import event_input_model
+import event_input_model
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -75,7 +75,10 @@ def handle(db_conn,
             'body': json.dumps("Album creation failure")
         }
 
-    event_registration_payload = {"event_id": event_id, "access_level": AccessLevel.EDIT.value}
+    event_registration_payload = {"body": json.dumps({"event_id": event_id, "access_level": AccessLevel.EDIT.value}),
+                                  "requestContext": {"authorizer": {"jwt": {"claims": {"sub": sub}}}}
+                                  }
+
     try:
         lambda_client.invoke(
             FunctionName=create_event_registration_arn,
