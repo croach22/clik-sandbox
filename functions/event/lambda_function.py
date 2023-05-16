@@ -5,6 +5,7 @@ import boto3
 
 import common.db as db
 import common.db_secret_manager as db_secret_manager
+import delete_handler
 import get_handler
 import post_handler
 import put_handler
@@ -17,6 +18,7 @@ db_conn = db.get_conn(db_config)
 
 lambda_client = boto3.client('lambda')
 s3_client = boto3.client('s3')
+
 
 def lambda_handler(event, context):
     logger.info("Event endpoint")
@@ -37,7 +39,7 @@ def lambda_handler(event, context):
     logger.info("%s events" % http_method)
     if http_method == "GET":
         event_id = event["queryStringParameters"]['event_id']
-        return get_handler.handle(db_conn, sub, event_id)
+        return get_handler.handle(db_conn, event_id)
     elif http_method == "POST":
         payload = json.loads(event.get("body"))
         return post_handler.handle(db_conn, s3_client, lambda_client, sub, payload)
@@ -45,10 +47,8 @@ def lambda_handler(event, context):
         payload = json.loads(event.get("body"))
         return put_handler.handle(db_conn, s3_client, sub, payload)
     elif http_method == "DELETE":
-        return {
-            'statusCode': 400,
-            'body': 'Unsupported HTTP method.'
-        }
+        event_id = event["queryStringParameters"]['event_id']
+        return delete_handler.handle(db_conn, event_id)
     else:
         return {
             'statusCode': 400,

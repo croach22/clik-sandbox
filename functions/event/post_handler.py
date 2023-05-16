@@ -61,7 +61,7 @@ def handle(db_conn,
         }
 
     # Add event registration and an album for the event asynchronously
-    create_album_payload = {'name': event.name or 'event_%s' % event_id, 'event_id': event_id}
+    create_album_payload = {'body': json.dumps({'name': event_model.name or 'event_%s' % event_id, 'event_id': event_id})}
     try:
         lambda_client.invoke(
             FunctionName=create_album_arn,
