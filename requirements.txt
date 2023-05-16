@@ -9,7 +9,7 @@ cffi==1.15.1
 charset-normalizer==2.1.1
 click==8.1.3
 cognitojwt==1.4.1
--e git+ssh://git@github.com/horwreed/clik.git@1d7c1b4bad84b3e408ddb79a539f9e6cf2402000#egg=common
+-e git+ssh://git@github.com/horwreed/clik.git@5122a023f82f9079dfb52c2f851eada94a3e9dd4#egg=common
 cryptography==39.0.0
 ecdsa==0.18.0
 exceptiongroup==1.1.0

@@ -122,12 +122,12 @@ class TestEvents(TestDatabase):
         assert get_resp.get("statusCode") == 200
 
         delete_resp = delete_handler.handle(conn, event_id)
-        assert get_resp.get("statusCode") == 200
+        assert delete_resp.get("statusCode") == 200
 
         # Get should be 404, delete should be 204 after the event has been deleted
         get_resp = get_handler.handle(conn, event_id)
         assert get_resp.get("statusCode") == 404
 
         delete_resp = delete_handler.handle(conn, event_id)
-        assert get_resp.get("statusCode") == 204
+        assert delete_resp.get("statusCode") == 204
 
