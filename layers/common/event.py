@@ -7,13 +7,6 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
-def quoted(val):
-    if val is None:
-        return val
-    else:
-        return '\'%s\'' % val
-
-
 class Event:
 
     table_name = 'events'

@@ -1,7 +1,7 @@
 import datetime
 
+from common import db
 from common.access_level import AccessLevel
-
 
 
 def get_registered_events(user_id):
@@ -21,11 +21,18 @@ def get_non_registered_events(user_id: int):
             WHERE (e.id = er.event_id AND er.user_id = %s) OR e.displayable = false
         );""" % user_id
 
+
+def get_access_by_user_and_event(user_id: int, event_id: int) -> db.Query:
+    sql_str = """SELECT access_level FROM event_registrations WHERE user_id = %s AND event_id = %s"""
+    return db.Query(sql_str=sql_str, values=(user_id, event_id))
+
+
 def quoted(val):
     if val is None:
         return val
     else:
         return '\'%s\'' % val
+
 
 class EventRegistration:
 
