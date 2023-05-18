@@ -24,7 +24,7 @@ def get_non_registered_events(user_id: int):
 
 def get_access_by_user_and_event(user_id: int, event_id: int) -> db.Query:
     sql_str = """SELECT access_level FROM event_registrations WHERE user_id = %s AND event_id = %s"""
-    return db.Query(sql_str=sql_str, values=(user_id, event_id))
+    return db.Query(query_str=sql_str, values=(user_id, event_id))
 
 
 def quoted(val):

@@ -54,7 +54,11 @@ def lambda_handler(event, context):
             return errors.UNAUTHORIZED
     elif http_method == "PUT":
         payload = json.loads(event.get("body"))
-        return put_handler.handle(db_conn, s3_client, sub, payload)
+        event_id = payload.get("event_id")
+        if authorization_handler.handle([HostAuthorizer(cognito_groups), EventEditAuthorizer(db_conn, event_id, sub)]):
+            return put_handler.handle(db_conn, s3_client, sub, payload)
+        else:
+            return errors.UNAUTHORIZED
     elif http_method == "DELETE":
         event_id = event["queryStringParameters"]['event_id']
         if authorization_handler.handle([HostAuthorizer(cognito_groups), EventEditAuthorizer(db_conn, event_id, sub)]):

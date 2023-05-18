@@ -25,7 +25,6 @@ def handle(db_conn,
            event_payload: dict):
     # TODO::
     # 1) Modify create album to not have to worry about acls, might be a significant refactor
-    # 2) Add appropriate authorizers, ABAC and RBAC, I think I could just add it in the top of the lambda_function, maybe something to verify the jwt
     event_model = event_input_model.EventModel(**event_payload)
 
     if event_model.cover_photo:

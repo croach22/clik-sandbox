@@ -22,4 +22,4 @@ class EventEditAuthorizer(Authorizer):
         access_level = db.execute_sanitized_query(self.db_conn, query, fetch=db.FetchMethod.ONE)
 
         # Check if user has edit access
-        return access_level and access_level == AccessLevel.EDIT.value
+        return bool(access_level and access_level == AccessLevel.EDIT.value)
