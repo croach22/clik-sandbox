@@ -29,7 +29,7 @@ def get_access_by_user_and_event(user_id: int, event_id: int) -> db.Query:
 
 def get_access_by_user_and_album(user_id: int, album_id: int) -> db.Query:
     sql_str = """
-        SELECT * FROM event_registrations er
+        SELECT er.access_level FROM event_registrations er
         INNER JOIN albums a on er.event_id = a.event_id
         WHERE er.user_id = %s AND a.id = %s"""
     return db.Query(query_str=sql_str, values=(user_id, album_id))

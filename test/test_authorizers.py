@@ -2,6 +2,7 @@ import datetime
 
 import pytest
 from common.access_level import AccessLevel
+from common.authorizers.album_edit_authorizer import AlbumEditAuthorizer
 from common.authorizers.event_edit_authorizer import EventEditAuthorizer
 from common.authorizers.host_authorizer import HostAuthorizer
 from common.authorizers import authorization_handler
@@ -73,7 +74,7 @@ class TestAuthorizers(TestDatabase):
             "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
             (event_id, event_name, datetime.datetime.now()), fetch=False)
         self.run_sql(
-            "INSERT INTO albums (id, event_id) VALUES (%s, %s)" % (album_id, event_id)
+            "INSERT INTO albums (id, event_id) VALUES (%s, %s)" % (album_id, event_id), fetch=False
         )
 
         _ = create_event_registration_handle(conn, sub, event_id, AccessLevel.EDIT)
@@ -84,4 +85,4 @@ class TestAuthorizers(TestDatabase):
 
         for album_id, sub, expected in params:
             authorizer = AlbumEditAuthorizer(conn, album_id, sub)
-            assert authorizer.authorize() == expected, "event_id %s and sub %s should be %s" % (album_id, sub, expected)
+            assert authorizer.authorize() == expected, "album_id %s and sub %s should be %s" % (album_id, sub, expected)
