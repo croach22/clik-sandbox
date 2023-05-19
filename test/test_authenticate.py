@@ -24,7 +24,7 @@ class TestAuthenticate(TestDatabase):
         cognito_client.sign_up = Mock(name="sign_up")
         cognito_client.sign_up.return_value = {'UserSub': user_sub}
         cognito_client.initiate_auth = Mock(name="initiate_auth")
-        cognito_client.initiate_auth.return_value = {'session': session_id}
+        cognito_client.initiate_auth.return_value = {'Session': session_id}
 
         return cognito_client
 
@@ -89,7 +89,7 @@ class TestAuthenticate(TestDatabase):
         previous_sub = '32daldkjfeq'
 
         # User exists in the database
-        user = User({"id": 1, "phone_number":"+18552432829", "sub": previous_sub})
+        user = User({"id": 1, "phone_number": "+18552432829", "sub": previous_sub})
         self.run_sql(user.to_insert_string())
 
         # And then hits the auth endpoint for the first time
@@ -101,4 +101,3 @@ class TestAuthenticate(TestDatabase):
         self.assertEqual(ret[0][0], 1)
         self.assertEqual(ret[0][1], user_sub)
         self.assertEqual(ret[0][2], "clik-user-pool-3")
-

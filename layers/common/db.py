@@ -2,8 +2,22 @@ import sys
 import logging
 import psycopg2
 
+from pydantic import BaseModel
+
+from enum import Enum
+
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
+
+class Query(BaseModel):
+    query_str: str
+    values: tuple
+
+class FetchMethod(Enum):
+    ONE = "one"
+    ALL = "all"
+    NONE = "none"
 
 
 def get_conn(db_config):
@@ -23,9 +37,10 @@ def get_conn(db_config):
         sys.exit()
 
 
-def execute_query(conn, query):
+# Fetches single value from single row and returns that value
+def execute_query(conn, query_str: str):
     cur = conn.cursor()
-    cur.execute(query)
+    cur.execute(query_str)
     ret = cur.fetchone()
     if ret:
         ret = ret[0]
@@ -35,16 +50,39 @@ def execute_query(conn, query):
     return ret
 
 
-def execute_query_no_fetch(conn, query):
+# No fetch done as there are no results for these queries, think writes
+def execute_query_no_fetch(conn, query_str: str):
     cur = conn.cursor()
-    cur.execute(query)
+    cur.execute(query_str)
     conn.commit()
     cur.close()
 
-def execute_query_all(conn, query):
+
+# Fetch all results
+def execute_query_all(conn, query_str: str):
     cur = conn.cursor()
-    cur.execute(query)
+    cur.execute(query_str)
     ret = cur.fetchall()
+    conn.commit()
+    cur.close()
+
+    return ret
+
+
+# Fetch results with sanitized values
+def execute_sanitized_query(conn, query: Query, fetch: FetchMethod = FetchMethod.ALL):
+    ret = None
+
+    cur = conn.cursor()
+    cur.execute(query.query_str, query.values)
+    if fetch == FetchMethod.ONE:
+        ret = cur.fetchone()
+        if ret:
+            ret = ret[0]
+    elif fetch == FetchMethod.ALL:
+        ret = cur.fetchall()
+    elif fetch == FetchMethod.NONE:
+        pass
     conn.commit()
     cur.close()
 

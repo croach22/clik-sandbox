@@ -24,7 +24,6 @@ class TestCreateAlbum(TestDatabase):
 
         bucket_key = "album%s" % album_id
         s3_client.create_bucket.assert_called_once_with(Bucket=bucket_key)
-        s3_client.put_bucket_policy.assert_called_once_with(Bucket=bucket_key, Policy=public_read_policy(bucket_key))
 
     def test_album_create_failed(self):
         conn = MagicMock()

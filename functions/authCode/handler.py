@@ -1,4 +1,5 @@
 import json
+import cognitojwt
 import logging
 import phonenumbers
 from botocore.exceptions import ClientError
@@ -8,6 +9,7 @@ logger.setLevel(logging.INFO)
 
 
 def handle(cognito_client,
+           user_pool_id: str,
            client_id: str,
            session: str,
            phone_number_str: str,
@@ -22,7 +24,7 @@ def handle(cognito_client,
 
     normalized_phone_number = normalize_phone_number(phone_number)
 
-    access_token, next_session, error_msg = None, None, None
+    access_token, cognito_groups, next_session, error_msg = None, [], None, None
     try:
         response = cognito_client.respond_to_auth_challenge(ChallengeName="CUSTOM_CHALLENGE",
                                                             ClientId=client_id,
@@ -35,6 +37,8 @@ def handle(cognito_client,
         auth_result = response.get("AuthenticationResult")
         if auth_result:
             access_token = auth_result.get("AccessToken")
+            if access_token:
+                cognito_groups = get_cognito_groups(user_pool_id, access_token)
         next_session = response.get("Session")
     except ClientError as e:
         error_code = e.response.get('Error').get('Code')
@@ -46,6 +50,7 @@ def handle(cognito_client,
         'statusCode': 400 if error_msg else 200,
         'body': json.dumps({"session": next_session,
                             "access_token": access_token,
+                            "cognito_groups": cognito_groups,
                             "error_msg": error_msg})
     }
 
@@ -57,3 +62,18 @@ def is_valid_phone_number(phone_number: phonenumbers.PhoneNumber) -> bool:
 
 def normalize_phone_number(phone_number: phonenumbers.PhoneNumber) -> str:
     return phonenumbers.format_number(phone_number, phonenumbers.PhoneNumberFormat.E164)
+
+
+def get_cognito_groups(user_pool_id: str, token: str):
+    try:
+        decoded_token = cognitojwt.decode(
+            token,
+            region='us-east-1',
+            userpool_id=user_pool_id
+        )
+        groups = decoded_token.get('cognito:groups', [])
+        return groups
+    except cognitojwt.exceptions.CognitoJWTException as e:
+        # Handle token decoding error
+        logger.warning("Invalid token:", str(e))
+        return []
