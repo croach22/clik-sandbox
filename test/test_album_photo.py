@@ -4,6 +4,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 from functions.albumPhoto import delete_handler
+from functions.albumPhoto.util import parse_s3_url
 from functions.createAlbumPhoto.handler import handle as create_handle
 from test.src.mock_database import TestDatabase
 
@@ -64,3 +65,7 @@ class TestAlbumPhoto(TestDatabase):
         assert self.run_sql(
             "SELECT * FROM photos WHERE id=%s" % photo_id
         ) == []
+
+    def test_parse_url(self):
+        assert parse_s3_url("https://album1.s3.amazonaws.com/2.png") == (1, 2)
+        assert parse_s3_url("https://album1.s3.amazonaws.com/2.png") != ("1", "2")

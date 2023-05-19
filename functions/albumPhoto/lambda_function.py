@@ -1,17 +1,15 @@
 import boto3
-import json
+import logging
+
 from common import db_secret_manager, errors
 from common import db
 from common.authorizers import authorization_handler
-from common.authorizers.event_edit_authorizer import AlbumEditAuthorizer
+from common.authorizers.album_edit_authorizer import AlbumEditAuthorizer
 from common.authorizers.host_authorizer import HostAuthorizer
 from common.user import select_by_sub
 
-import logging
-
-from typing import Tuple
-
 from delete_handler import handle
+from util import parse_s3_url
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -42,9 +40,6 @@ def lambda_handler(event, context):
     if http_method == "DELETE":
         url = event["queryStringParameters"]['url']
         album_id, photo_id = parse_s3_url(url)
-        # TODO
-        # 2) Write delete handler logic
-        # 3) Test
         if authorization_handler.handle([HostAuthorizer(cognito_groups), AlbumEditAuthorizer(db_conn, album_id, sub)]):
             return handle(db_conn, s3_client, album_id, photo_id)
         else:
@@ -55,17 +50,3 @@ def lambda_handler(event, context):
             'body': 'Unsupported HTTP method.'
         }
 
-
-def parse_s3_url(url: str) -> Tuple[int, int]:
-    """
-    Example: https://album1.s3.amazonaws.com/2.png
-      album_id=1
-      photo_id=2
-    Note: Subject to change if we move to a 1 bucket model
-    Returns: tuple of album_id, photo_id
-    """
-    parts = url.split("/")
-    photo_id = int(parts[-1].removesuffix(".png"))
-    album_id = int(parts[-2].removeprefix("album").removesuffix(".s3.amazonaws.com"))
-
-    return album_id, photo_id
