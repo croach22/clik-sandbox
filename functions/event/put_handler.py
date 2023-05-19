@@ -23,8 +23,6 @@ def handle(db_conn,
            s3_client,
            sub: str,
            event_payload: dict):
-    # TODO::
-    # 1) Modify create album to not have to worry about acls, might be a significant refactor
     event_model = event_input_model.EventModel(**event_payload)
 
     if event_model.cover_photo:

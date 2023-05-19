@@ -25,13 +25,6 @@ def handle(db_conn,
            lambda_client,
            sub: str,
            event_payload: dict):
-    # TODO::
-    # 1) Modify create album to not have to worry about acls, might be a significant refactor
-    # 2) Deploy to layer and event function
-    #   a) New events function
-    #   b) Create Event registration function
-    # 3) Integration testing
-    # 4) Add appropriate authorizers, ABAC and RBAC
     event_model = event_input_model.EventModel(**event_payload)
 
     if event_model.cover_photo:
