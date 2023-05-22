@@ -53,8 +53,9 @@ class TestEvents(TestDatabase):
 
         event_name = "test_event"
         event_type = "turtles"
+        location = "pond"
         cover_photo = base64.b64encode(b'abc')
-        event_payload = {'cover_photo': cover_photo, 'name': event_name, 'type': event_type}
+        event_payload = {'cover_photo': cover_photo, 'name': event_name, 'type': event_type, 'location': location}
 
         post_resp = post_handler.handle(conn, s3_client, lambda_client, sub, event_payload)
 
@@ -64,7 +65,8 @@ class TestEvents(TestDatabase):
 
         updated_event_name = "updated_event"
         updated_cover_photo = base64.b64encode(b'def')
-        update_payload = {'event_id': event_id, 'cover_photo': updated_cover_photo, 'name': updated_event_name}
+        updated_location = "swamp"
+        update_payload = {'event_id': event_id, 'cover_photo': updated_cover_photo, 'name': updated_event_name, 'location': location}
 
         update_resp = put_handler.handle(conn, s3_client, sub, update_payload)
         assert update_resp.get("statusCode") == 200

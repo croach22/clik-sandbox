@@ -11,6 +11,7 @@ class EventModel(BaseModel):
     cover_photo_url: Optional[str]
     displayable: Optional[bool]
     event_time: Optional[datetime]
+    location: Optional[str]
 
     @validator('*', pre=True)
     def null_str(cls, v):
