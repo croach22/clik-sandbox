@@ -66,7 +66,9 @@ class TestEvents(TestDatabase):
         updated_event_name = "updated_event"
         updated_cover_photo = base64.b64encode(b'def')
         updated_location = "swamp"
-        update_payload = {'event_id': event_id, 'cover_photo': updated_cover_photo, 'name': updated_event_name, 'location': location}
+        update_payload = {'event_id': event_id, 'cover_photo': updated_cover_photo, 'name': updated_event_name,
+                          'location': updated_location
+                         }
 
         update_resp = put_handler.handle(conn, s3_client, sub, update_payload)
         assert update_resp.get("statusCode") == 200
@@ -76,6 +78,7 @@ class TestEvents(TestDatabase):
         event = json.loads(get_resp.get('body')).get('event')
         assert event.get('id') == event_id
         assert event.get('name') == updated_event_name
+        assert event.get('location') == updated_location
         assert event.get('type') == event_type  # not updated
         assert event.get('displayable')
 
