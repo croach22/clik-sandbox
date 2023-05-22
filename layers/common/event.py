@@ -21,6 +21,7 @@ class Event:
         self.displayable = bool(dict_in.get('displayable') if dict_in.get('displayable') is not None else True)
         self.created_time = datetime.datetime.now()
         self.event_time = dict_in.get('event_time') or datetime.datetime.now()
+        self.location = dict_in.get('location')
 
     def to_insert_query(self) -> db.Query:
         fields = []

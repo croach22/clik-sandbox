@@ -36,7 +36,8 @@ create table if not exists events
     event_time      timestamp,
     created_time    timestamp,
     cover_photo_url varchar(255),
-    displayable     boolean default true
+    displayable     boolean default true,
+    location        varchar
 );
 
 create table if not exists albums
