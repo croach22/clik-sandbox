@@ -63,6 +63,9 @@ class TestEvents(TestDatabase):
         event_id = json.loads(post_resp.get('body')).get('event_id')
         assert event_id is not None
 
+        original_get_resp = get_handler.handle(conn, event_id)
+        original_event = json.loads(original_get_resp.get('body')).get('event')
+
         updated_event_name = "updated_event"
         updated_cover_photo = base64.b64encode(b'def')
         updated_location = "swamp"
@@ -81,6 +84,8 @@ class TestEvents(TestDatabase):
         assert event.get('location') == updated_location
         assert event.get('type') == event_type  # not updated
         assert event.get('displayable')
+
+        assert original_event.get('created_time') == event.get('created_time')
 
     def test_update_event_not_found(self):
         conn = self.get_conn()

@@ -40,7 +40,7 @@ class Event:
         set_clause = []
         values = []
         for key, value in vars(self).items():
-            if value is not None:
+            if value is not None and key != 'created_time':
                 set_clause.append("{} = %s".format(key))
                 values.append(value)
 
