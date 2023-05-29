@@ -3,7 +3,7 @@ import json
 from random import randint
 from unittest.mock import MagicMock
 
-from common.utils.s3_utils import build_s3_album_link, ALBUM_COVER_PHOTO_BUCKET, build_s3_cover_photo_link
+from common.utils.s3_utils import ALBUM_COVER_PHOTO_BUCKET, build_s3_cover_photo_link
 from moto import mock_s3
 
 from common.user import User
