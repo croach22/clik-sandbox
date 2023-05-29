@@ -5,12 +5,11 @@ import logging
 from common.album import get_album_id_for_event
 from common.photo import Photo
 from common import db
-from common.utils.s3_utils import build_s3_album_key
+from common.utils.s3_utils import build_s3_album_key, ALBUM_BUCKET
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-album_bucket = 'albumphotos'
 profile_collection_id = 'profilecollection'
 match_faces_function = 'arn:aws:lambda:us-east-1:193679380071:function:matchFaces'
 max_faces = 200
@@ -42,7 +41,7 @@ def handle(db_conn, lambda_client, s3_client, payload: dict):
     try:
         logger.info("Upload photo %s for album %s" % (s3_key, photo.album_id))
         s3_client.upload_fileobj(Fileobj=image_f,
-                                 Bucket=album_bucket,
+                                 Bucket=ALBUM_BUCKET,
                                  Key=s3_key)
 
     except Exception as e:

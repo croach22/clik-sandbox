@@ -3,7 +3,7 @@ from typing import Tuple
 
 def parse_s3_url(url: str) -> Tuple[int, int]:
     """
-    Example: https://albumphotos.s3.amazonaws.com/1/2.png
+    Example: https://clikalbumphotos.s3.amazonaws.com/1/2.png
       album_id=1
       photo_id=2
     Note: Subject to change if we move to a 1 bucket model

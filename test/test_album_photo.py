@@ -80,5 +80,5 @@ class TestAlbumPhoto(TestDatabase, TestS3):
         ) == []
 
     def test_parse_url(self):
-        assert parse_s3_url("https://albumphotos.s3.amazonaws.com/1/2.png") == (1, 2)
-        assert parse_s3_url("https://albumphotos.s3.amazonaws.com/1/2.png") != ("1", "2")
+        assert parse_s3_url("https://clikalbumphotos.s3.amazonaws.com/1/2.png") == (1, 2)
+        assert parse_s3_url("https://clikalbumphotos.s3.amazonaws.com/1/2.png") != ("1", "2")
