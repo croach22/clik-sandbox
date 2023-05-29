@@ -2,7 +2,7 @@ import json
 
 from common.user import User
 from functions.updateUser.handler import handle
-from test.src.mock_database import TestDatabase
+from test.src.test_database import TestDatabase
 
 
 class TestUpdateUser(TestDatabase):

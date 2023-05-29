@@ -2,11 +2,12 @@ import json
 import logging
 
 from common import db
+from common.utils.s3_utils import build_s3_album_key
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-album_bucket_prefix = 'album'
+album_bucket = 'albumphotos'
 
 def delete_sql_query(photo_id: int) -> db.Query:
     sql_str = "DELETE FROM photos WHERE id = %s RETURNING id"
@@ -14,11 +15,10 @@ def delete_sql_query(photo_id: int) -> db.Query:
 
 
 def handle(db_conn, s3_client, album_id: int, photo_id: int):
-    s3_key = '%s.png' % photo_id
-    bucket = album_bucket_prefix + str(album_id)
+    s3_key = build_s3_album_key(album_id, photo_id)
     try:
         logger.info("Deleting photo %s from album %s" % (photo_id, album_id))
-        s3_client.delete_object(Bucket=bucket, Key=s3_key)
+        s3_client.delete_object(Bucket=album_bucket, Key=s3_key)
     except Exception as e:
         logger.info("Unable to upload photo %s, e=%s" % (s3_key, e))
         return {

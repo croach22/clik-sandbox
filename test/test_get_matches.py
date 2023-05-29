@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 
 from common.user import User
 from functions.getMatches.handler import handle
-from test.src.mock_database import TestDatabase
+from test.src.test_database import TestDatabase
 
 
 class TestGetMatches(TestDatabase):
