@@ -3,6 +3,7 @@ import datetime
 import json
 from unittest.mock import MagicMock, patch
 
+from common.user import User
 from common.utils.s3_utils import ALBUM_BUCKET, build_s3_link, build_s3_album_key, build_s3_album_link
 
 from functions.albumPhoto import delete_handler
@@ -22,17 +23,20 @@ class TestAlbumPhoto(TestDatabase, TestS3):
         lambda_client = MagicMock()
 
         album_id = 18
-        photo_id = 36
         user_id = 54
         image = base64.b64encode(b'abc')
         payload = {'album_id': album_id, 'user_id': user_id, 'image': image}
 
-        with patch('common.db.execute_query', return_value=photo_id) as mock_exec:
-            ret = create_handle(conn, lambda_client, s3_client, payload)
-            mock_exec.assert_called_once()
+        user = User({'user_id': user_id})
+        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_sql(
+            "INSERT INTO albums (id) VALUES (%s)" % album_id, fetch=False
+        )
+
+        ret = create_handle(conn, lambda_client, s3_client, payload)
 
         assert ret.get("statusCode") == 200
-        assert json.loads(ret.get("body")) == {'photo_id': photo_id}
+        photo_id = json.loads(ret.get("body")).get('photo_id')
 
         expected = [build_s3_album_link(build_s3_album_key(album_id, photo_id))]
         actual = [build_s3_album_link(key) for key in self.list_objects(s3_client, ALBUM_BUCKET)]
