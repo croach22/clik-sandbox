@@ -1,4 +1,4 @@
-ALBUM_BUCKET = 'albumphotos'
+ALBUM_BUCKET = 'clikalbumphotos'
 ALBUM_COVER_PHOTO_BUCKET = 'albumcoverphotos'
 PROFILE_PICTURE_BUCKET = 'clikprofileimages'
 
