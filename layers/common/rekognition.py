@@ -1,3 +1,5 @@
+from typing import Optional
+
 import boto3
 import logging
 from common import db
@@ -72,7 +74,6 @@ def search_faces_by_album_face(collection_id, face_id, max_faces, db_conn, photo
     return face_matches_persisted
 
 
-
 def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id):
     rekognition = boto3.client('rekognition')
 
@@ -105,9 +106,14 @@ def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id)
     return face_matches_persisted
 
 
-def index_faces(collection_id, bucket, s3_key, max_faces):
+def index_faces(collection_id: str,
+                bucket: str,
+                s3_key: str,
+                max_faces: int,
+                external_image_id: Optional[str]):
     rekognition = boto3.client('rekognition')
-    external_image_id = "%s:%s" % (bucket, s3_key)
+    if not external_image_id:
+        external_image_id = "%s:%s" % (bucket, s3_key)
 
     response = rekognition.index_faces(CollectionId=collection_id,
                                        Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}},

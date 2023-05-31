@@ -1,4 +1,5 @@
 from common import db
+from common.utils.s3_utils import build_s3_album_key, build_s3_album_link
 
 
 def gen_sql_matched_photos(user_id: int):
@@ -23,10 +24,6 @@ def gen_update_delivery_status(user_id: int):
     return """UPDATE face_matches SET delivery_status = 3 WHERE user_id = %s""" % user_id
 
 
-def format_link(album_id, photo_id):
-    return "https://album%s.s3.amazonaws.com/%s.png" % (album_id, photo_id)
-
-
 def get_user_match_links(user_id, event_id, db_conn):
     if event_id:
         sql = gen_sql_matched_photos_by_event(user_id, event_id)
@@ -36,7 +33,8 @@ def get_user_match_links(user_id, event_id, db_conn):
     res = db.execute_query_all(db_conn, sql)
     links = []
     for row in res:
-        links.append(format_link(row[0], row[1]))
+        key = build_s3_album_key(row[0], row[1])
+        links.append(build_s3_album_link(key))
 
     return links
 

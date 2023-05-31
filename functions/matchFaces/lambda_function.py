@@ -3,6 +3,7 @@ from common import db
 
 import logging
 
+from match_faces_model import MatchFacesModel
 from handler import handle
 
 logger = logging.getLogger()
@@ -14,19 +15,14 @@ db_conn = db.get_conn(db_config)
 
 def lambda_handler(event, context):
     logger.info("Creating photo for album...")
-    photo_id = event.get("photo_id")
-    user_id = event.get("user_id")
-    collection_id = event.get("collection_id")
-    bucket = event.get("bucket")
-    s3_key = event.get("s3_key")
-    max_index_faces = event.get("max_index_faces")
-    max_search_faces = event.get("max_search_faces")
+    mfm = MatchFacesModel(**event)
 
     return handle(db_conn,
-                  photo_id,
-                  user_id,
-                  collection_id,
-                  bucket,
-                  s3_key,
-                  max_index_faces,
-                  max_search_faces)
+                  mfm.photo_id,
+                  mfm.user_id,
+                  mfm.collection_id,
+                  mfm.bucket,
+                  mfm.s3_key,
+                  mfm.max_index_faces,
+                  mfm.max_search_faces,
+                  mfm.external_image_id)

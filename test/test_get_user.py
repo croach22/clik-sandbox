@@ -1,8 +1,9 @@
 import json
 
 from common.user import User
-from functions.getUser.handler import format_link, handle
-from test.src.mock_database import TestDatabase
+from common.utils.s3_utils import build_s3_profile_link
+from functions.getUser.handler import handle
+from test.src.test_database import TestDatabase
 
 
 class TestGetUser(TestDatabase):
@@ -19,4 +20,4 @@ class TestGetUser(TestDatabase):
         ret = handle(conn, user_id)
 
         assert ret.get("statusCode") == 200
-        assert json.loads(ret.get("body")) == {'email': email, 'profile_photo_link': format_link(photo_key)}
+        assert json.loads(ret.get("body")) == {'email': email, 'profile_photo_link': build_s3_profile_link(photo_key)}

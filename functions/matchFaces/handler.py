@@ -62,10 +62,11 @@ def handle(db_conn,
            bucket: str,
            s3_key: str,
            max_index_faces: int,
-           max_search_faces: int):
+           max_search_faces: int,
+           external_image_id: Optional[str]):
     face_matches_to_register: List[FaceMatch] = []
     try:
-        resp = rekognition.index_faces(collection_id, bucket, s3_key, max_index_faces)
+        resp = rekognition.index_faces(collection_id, bucket, s3_key, max_index_faces, external_image_id)
         face_records = resp['FaceRecords']
         logger.info("Found %s faces in %s" % (len(face_records), photo_id))
         if photo_id:

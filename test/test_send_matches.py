@@ -8,7 +8,7 @@ from common.user import User
 from functions.sendMatches.handler import handle, get_body
 from collections import namedtuple
 
-from test.src.mock_database import TestDatabase
+from test.src.test_database import TestDatabase
 
 Twilio_Message = namedtuple("Twilio_Message", ["error_code"])
 

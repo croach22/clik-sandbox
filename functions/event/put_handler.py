@@ -8,11 +8,11 @@ import string
 from common.event import Event
 import common.db as db
 import event_input_model
+from common.utils.s3_utils import ALBUM_COVER_PHOTO_BUCKET, build_s3_cover_photo_link
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-bucket = "albumcoverphotos"
 key_len = 12
 
 create_album_arn = "arn:aws:lambda:us-east-1:193679380071:function:createAlbum"
@@ -33,9 +33,9 @@ def handle(db_conn,
             s3_key = ''.join(random.choices(string.ascii_uppercase +
                                             string.digits, k=key_len)) + '.png'
             s3_client.upload_fileobj(Fileobj=cover_photo_f,
-                                     Bucket=bucket,
+                                     Bucket=ALBUM_COVER_PHOTO_BUCKET,
                                      Key=s3_key)
-            cover_photo_url = "https://%s.s3.amazonaws.com/%s" % (bucket, s3_key)
+            cover_photo_url = build_s3_cover_photo_link(s3_key)
             event_model.cover_photo_url = cover_photo_url
         except Exception as e:
             logger.error("Unable to update cover photo, e=%s" % e)

@@ -3,9 +3,9 @@ import json
 
 from common.album import Album
 from common.photo import Photo
-from common.user_match_links import format_link
+from common.utils.s3_utils import build_s3_album_key, build_s3_album_link
 from functions.getEventPhotos.handler import handle
-from test.src.mock_database import TestDatabase
+from test.src.test_database import TestDatabase
 
 
 class TestGetEventPhotos(TestDatabase):
@@ -28,5 +28,5 @@ class TestGetEventPhotos(TestDatabase):
         assert ret.get("statusCode") == 200
         match_links = json.loads(ret.get("body")).get('match_links')
         assert len(match_links) == 2
-        assert format_link(album_id_1, photo_id_1) in match_links
-        assert format_link(album_id_2, photo_id_2) in match_links
+        assert build_s3_album_link(build_s3_album_key(album_id_1, photo_id_1)) in match_links
+        assert build_s3_album_link(build_s3_album_key(album_id_2, photo_id_2)) in match_links

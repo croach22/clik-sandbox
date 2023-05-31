@@ -6,7 +6,7 @@ from common.user import User
 
 from functions.createEventRegistration.handler import handle as create_event_registration_handle
 from functions.getEventRegistration.handler import handle as get_event_registration_handle
-from test.src.mock_database import TestDatabase
+from test.src.test_database import TestDatabase
 
 
 class TestEventRegistration(TestDatabase):
