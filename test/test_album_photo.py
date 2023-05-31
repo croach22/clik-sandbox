@@ -1,14 +1,13 @@
 import base64
 import datetime
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from common.user import User
-from common.utils.s3_utils import ALBUM_BUCKET, build_s3_link, build_s3_album_key, build_s3_album_link
+from common.utils.s3_utils import ALBUM_BUCKET, build_s3_album_key, build_s3_album_link
 
-from functions.albumPhoto import delete_handler
+from functions.albumPhoto import delete_handler, post_handler
 from functions.albumPhoto.util import parse_s3_url
-from functions.createAlbumPhoto.handler import handle as create_handle
 from test.src.test_database import TestDatabase
 from test.src.test_s3 import TestS3
 
@@ -33,7 +32,7 @@ class TestAlbumPhoto(TestDatabase, TestS3):
             "INSERT INTO albums (id) VALUES (%s)" % album_id, fetch=False
         )
 
-        ret = create_handle(conn, lambda_client, s3_client, payload)
+        ret = post_handler.handle(conn, lambda_client, s3_client, payload)
 
         assert ret.get("statusCode") == 200
         photo_id = json.loads(ret.get("body")).get('photo_id')
@@ -62,7 +61,7 @@ class TestAlbumPhoto(TestDatabase, TestS3):
 
         image = base64.b64encode(b'abc')
         payload = {'album_id': album_id, 'image': image}
-        ret = create_handle(conn, lambda_client, s3_client, payload)
+        ret = post_handler.handle(conn, lambda_client, s3_client, payload)
 
         photo_id = json.loads(ret.get("body")).get("photo_id")
 

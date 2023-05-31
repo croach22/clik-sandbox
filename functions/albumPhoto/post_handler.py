@@ -58,12 +58,18 @@ def handle(db_conn, lambda_client, s3_client, payload: dict):
             'body': json.dumps({'photo_id': photo_id})
         }
 
+    # TODO:: Fix this up, hack to support old and new paths in externalImageID
+    # Profile pictures: profilepicturecollection:{user_id}.png
+    # Old Album photos: album{album_id}:{photo_id}.png
+    # New album photos: clikablumphotos:{photo_id}.png
+    external_image_id = str(photo_id) + '.png'
     match_face_payload = {'photo_id': photo_id,
                           'collection_id': profile_collection_id,
-                          'bucket': album_bucket,
+                          'bucket': ALBUM_BUCKET,
                           's3_key': s3_key,
                           'max_index_faces': max_faces,
-                          'max_search_faces': max_faces}
+                          'max_search_faces': max_faces,
+                          'external_image_id': external_image_id}
 
     lambda_client.invoke(
         FunctionName=match_faces_function,
