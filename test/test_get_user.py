@@ -1,6 +1,6 @@
 import json
 
-from common.user import User
+from common.database_models.user import User
 from common.utils.s3_utils import build_s3_profile_link
 from functions.getUser.handler import handle
 from test.src.test_database import TestDatabase

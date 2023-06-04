@@ -2,7 +2,7 @@ import datetime
 import json
 
 from common.access_level import AccessLevel
-from common.user import User
+from common.database_models.user import User
 
 from functions.createEventRegistration.handler import handle as create_event_registration_handle
 from functions.getEventRegistration.handler import handle as get_event_registration_handle

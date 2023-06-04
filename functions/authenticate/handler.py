@@ -4,7 +4,7 @@ import phonenumbers
 import random
 import string
 from common import db
-from common.user import select_by_phone_number, User
+from common.database_models.user import select_by_phone_number, User
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

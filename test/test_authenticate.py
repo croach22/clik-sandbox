@@ -2,7 +2,7 @@ import json
 import phonenumbers
 from unittest.mock import ANY, MagicMock, Mock
 
-from common.user import User
+from common.database_models.user import User
 from functions.authenticate.handler import handle, normalize_phone_number
 from test.src.test_database import TestDatabase
 

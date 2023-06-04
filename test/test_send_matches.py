@@ -1,10 +1,10 @@
 import datetime
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from common.album import Album
 from common.face_match import FaceMatch
 from common.photo import Photo
-from common.user import User
+from common.database_models.user import User
 from functions.sendMatches.handler import handle, get_body
 from collections import namedtuple
 

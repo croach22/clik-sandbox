@@ -3,7 +3,7 @@ from typing import Optional
 import boto3
 import logging
 from common import db
-from common import user
+from common.database_models import user
 from common.face_match import FaceMatch
 
 logger = logging.getLogger()

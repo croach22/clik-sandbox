@@ -6,11 +6,10 @@ from unittest.mock import MagicMock
 from common.utils.s3_utils import ALBUM_COVER_PHOTO_BUCKET, build_s3_cover_photo_link
 from moto import mock_s3
 
-from common.user import User
+from common.database_models.user import User
 from functions.event import delete_handler, get_handler, post_handler, put_handler
 from test.src.test_database import TestDatabase
 from test.src.test_s3 import TestS3
-
 
 class TestEvents(TestDatabase, TestS3):
     @mock_s3

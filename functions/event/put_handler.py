@@ -5,9 +5,9 @@ import logging
 import random
 import string
 
-from common.event import Event
 import common.db as db
 import event_input_model
+from common.database_models.event import Event
 from common.utils.s3_utils import ALBUM_COVER_PHOTO_BUCKET, build_s3_cover_photo_link
 
 logger = logging.getLogger()

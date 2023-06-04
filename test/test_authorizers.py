@@ -6,7 +6,7 @@ from common.authorizers.album_edit_authorizer import AlbumEditAuthorizer
 from common.authorizers.event_edit_authorizer import EventEditAuthorizer
 from common.authorizers.host_authorizer import HostAuthorizer
 from common.authorizers import authorization_handler
-from common.user import User
+from common.database_models.user import User
 from functions.createEventRegistration.handler import handle as create_event_registration_handle
 
 from test.src.test_database import TestDatabase

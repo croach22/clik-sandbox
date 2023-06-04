@@ -1,7 +1,7 @@
 import json
 import logging
 from common import db
-from common.user import select_by_sub
+from common.database_models.user import select_by_sub
 from common.user_match_links import get_user_match_links, get_user_metadata, update_delivery_status
 
 logger = logging.getLogger()

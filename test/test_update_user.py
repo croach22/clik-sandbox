@@ -1,6 +1,6 @@
 import json
 
-from common.user import User
+from common.database_models.user import User
 from functions.updateUser.handler import handle
 from test.src.test_database import TestDatabase
 

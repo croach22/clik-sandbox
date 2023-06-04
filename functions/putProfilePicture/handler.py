@@ -2,8 +2,8 @@ import json
 import logging
 import base64
 import io
-from common.user import User, select_by_sub
-from common import db, rekognition
+from common.database_models.user import select_by_sub
+from common import db
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

@@ -5,7 +5,7 @@ from common import db, rekognition
 from common.event_registration import EventRegistration
 from common.face_match import FaceMatch
 from common.photo import get_denormed_photo
-from common.user import User
+from common.database_models.user import User
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

@@ -1,7 +1,7 @@
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-from common.user import User
+from common.database_models.user import User
 from functions.getMatches.handler import handle
 from test.src.test_database import TestDatabase
 

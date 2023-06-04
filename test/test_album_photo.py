@@ -3,7 +3,7 @@ import datetime
 import json
 from unittest.mock import MagicMock
 
-from common.user import User
+from common.database_models.user import User
 from common.utils.s3_utils import ALBUM_BUCKET, build_s3_album_key, build_s3_album_link
 
 from functions.albumPhoto import delete_handler, post_handler

@@ -60,6 +60,19 @@ class User(DatabaseModel):
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
         self.modified_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
 
+    def to_insert_string(self):
+        fields = []
+        values = []
+        for key, val in vars(self).items():
+            if val is not None:
+                fields.append(key)
+                values.append(str(val))
+        fields_str = ', '.join(fields)
+        values_str = ', '.join(values)
+        sql = """INSERT INTO users (%s) VALUES(%s) RETURNING id;""" % (fields_str, values_str)
+
+        return sql
+
     def to_update_profile_photo_string(self):
         sql = """UPDATE users SET \
             profile_photo_key=%s, \

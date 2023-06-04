@@ -1,8 +1,5 @@
-from datetime import datetime
-import json
 import logging
 import common.db as db
-from common.event import Event
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

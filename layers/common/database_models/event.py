@@ -1,7 +1,7 @@
 import datetime
 import logging
 
-from common.database_model import DatabaseModel
+from common.database_models.database_model import DatabaseModel
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

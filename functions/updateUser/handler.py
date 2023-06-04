@@ -1,7 +1,7 @@
 import logging
 import json
 from common import db
-from common.user import User
+from common.database_models.user import User
 
 from user_model import UserModel
 
