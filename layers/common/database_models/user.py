@@ -1,5 +1,7 @@
 import datetime
 
+from common.database_model import DatabaseModel
+
 
 def quoted(val):
     if val is None:
@@ -40,7 +42,9 @@ def select_profile_by_id(user_id: int):
     return sql
 
 
-class User:
+class User(DatabaseModel):
+
+    table_name = 'users'
 
     def __init__(self, dict_in):
         self.id = dict_in.get('user_id')
@@ -55,19 +59,6 @@ class User:
         self.user_type_id = dict_in.get('user_type_id') or 1
         self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
         self.modified_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
-
-    def to_insert_string(self):
-        fields = []
-        values = []
-        for key, val in vars(self).items():
-            if val is not None:
-                fields.append(key)
-                values.append(str(val))
-        fields_str = ', '.join(fields)
-        values_str = ', '.join(values)
-        sql = """INSERT INTO users (%s) VALUES(%s) RETURNING id;""" % (fields_str, values_str)
-
-        return sql
 
     def to_update_profile_photo_string(self):
         sql = """UPDATE users SET \

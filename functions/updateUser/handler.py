@@ -3,12 +3,14 @@ import json
 from common import db
 from common.user import User
 
+from user_model import UserModel
+
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
-def handle(db_conn, sub: str, phone_number: str):
-    user = User({'sub': sub, 'phone_number': phone_number})
+def handle(db_conn, user_model: UserModel):
+    user = User(user_model.dict())
 
     sql = user.to_update_phone_by_sub()
     try:
