@@ -30,7 +30,7 @@ class TestSendMatches(TestDatabase):
         photo_id = self.run_sql(Photo(dict(album_id=album_id)).to_insert_string())[0][0]
 
         user = User({'user_id': user_id, 'phone_number': phone_number})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
 
         fm = FaceMatch(user_id, None, photo_id, 0.9)
         self.run_sql(fm.to_insert_string(), fetch=False)

@@ -90,7 +90,7 @@ class TestAuthenticate(TestDatabase):
 
         # User exists in the database
         user = User({"id": 1, "phone_number": "+18552432829", "sub": previous_sub})
-        self.run_sql(user.to_insert_string())
+        self.run_query(user.to_insert_query())
 
         # And then hits the auth endpoint for the first time
         ret = handle(self.conn, self.cognito_client, client_id, normalized_phone_number)

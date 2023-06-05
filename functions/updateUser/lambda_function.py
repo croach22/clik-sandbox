@@ -15,7 +15,6 @@ db_conn = db.get_conn(db_config)
 def lambda_handler(event, context):
     logger.info("Updating user...")
     payload = json.loads(event.get("body"))
-    user_model = UserModel(**payload)
 
     sub = None
     try:
@@ -29,6 +28,8 @@ def lambda_handler(event, context):
             'body': json.dumps({'message': 'Unauthorized'})
         }
     else:
-        user_model.sub = sub
+        payload["sub"] = sub
+
+    user_model = UserModel(**payload)
 
     return handle(db_conn, user_model)

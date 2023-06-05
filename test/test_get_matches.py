@@ -14,7 +14,7 @@ class TestGetMatches(TestDatabase):
         event_id = 72
 
         user = User({'user_id': user_id, 'first_name': 'benjamin', 'last_name': 'button', 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
 
         match_links = ['s3://fun.png', 's3://right.png']
 

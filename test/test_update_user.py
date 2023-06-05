@@ -22,7 +22,6 @@ class TestUpdateUser(TestDatabase):
         assert ret.get("statusCode") == 200
         assert json.loads(ret.get("body")) == {'user_id': user_id}
 
-        r = self.run_sql("SELECT * FROM users")
         ret = self.run_sql("SELECT id, sub FROM users WHERE phone_number='%s'" % phone_number)
         self.assertEqual(len(ret), 1)
         self.assertEqual(ret[0][0], user_id)
