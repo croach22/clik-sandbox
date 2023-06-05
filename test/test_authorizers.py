@@ -6,7 +6,7 @@ from common.authorizers.album_edit_authorizer import AlbumEditAuthorizer
 from common.authorizers.event_edit_authorizer import EventEditAuthorizer
 from common.authorizers.host_authorizer import HostAuthorizer
 from common.authorizers import authorization_handler
-from common.user import User
+from common.database_models.user import User
 from functions.createEventRegistration.handler import handle as create_event_registration_handle
 
 from test.src.test_database import TestDatabase
@@ -32,9 +32,9 @@ class TestAuthorizers(TestDatabase):
         photo_key = '36.png'
 
         user = User({'user_id': user_id, 'email': email, 'profile_photo_key': photo_key, 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
         read_access_user = User({'user_id': user_id_read_access, 'sub': sub_read_access})
-        self.run_sql(read_access_user.to_insert_string(), fetch=False)
+        self.run_query(read_access_user.to_insert_query())
 
         event_id = 18
         event_name = "test_event"
@@ -63,9 +63,9 @@ class TestAuthorizers(TestDatabase):
         photo_key = '36.png'
 
         user = User({'user_id': user_id, 'email': email, 'profile_photo_key': photo_key, 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
         read_access_user = User({'user_id': user_id_read_access, 'sub': sub_read_access})
-        self.run_sql(read_access_user.to_insert_string(), fetch=False)
+        self.run_query(read_access_user.to_insert_query())
 
         event_id = 18
         album_id = 36

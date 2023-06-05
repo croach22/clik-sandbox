@@ -1,7 +1,7 @@
 import json
 import logging
 from common.event_registration import get_registered_events
-from common.user import select_by_sub
+from common.database_models.user import select_by_sub
 from common import db
 
 logger = logging.getLogger()

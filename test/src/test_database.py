@@ -3,6 +3,9 @@ import unittest
 import psycopg2
 # from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String
 import testing.postgresql
+
+from common import db
+from common.db import Query
 from definitions import ROOT_DIR
 
 
@@ -32,6 +35,9 @@ class TestDatabase(unittest.TestCase):
                     ret = cursor.fetchall()
         conn.close()
         return ret
+
+    def run_query(self, query: Query):
+        return db.execute_sanitized_query(self.get_conn(), query)
 
 
 if __name__ == '__main__':

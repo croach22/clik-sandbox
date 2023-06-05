@@ -5,9 +5,9 @@ import logging
 import random
 import string
 
-from common.event import Event
 import common.db as db
 import event_input_model
+from common.database_models.event import Event
 from common.utils.s3_utils import ALBUM_COVER_PHOTO_BUCKET, build_s3_cover_photo_link
 
 logger = logging.getLogger()
@@ -43,7 +43,7 @@ def handle(db_conn,
     event = Event(event_model.dict())
 
     try:
-        event_id = db.execute_sanitized_query(db_conn, event.to_update_query(), fetch=db.FetchMethod.ONE)
+        event_id = db.execute_sanitized_query(db_conn, event.to_update_query(event.id), fetch=db.FetchMethod.ONE)
     except Exception as error:
         logger.info("Unable to update event, e=%s" % error)
         return {

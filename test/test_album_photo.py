@@ -3,7 +3,7 @@ import datetime
 import json
 from unittest.mock import MagicMock
 
-from common.user import User
+from common.database_models.user import User
 from common.utils.s3_utils import ALBUM_BUCKET, build_s3_album_key, build_s3_album_link
 
 from functions.albumPhoto import delete_handler, post_handler
@@ -27,7 +27,7 @@ class TestAlbumPhoto(TestDatabase, TestS3):
         payload = {'album_id': album_id, 'user_id': user_id, 'image': image}
 
         user = User({'user_id': user_id})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
         self.run_sql(
             "INSERT INTO albums (id) VALUES (%s)" % album_id, fetch=False
         )

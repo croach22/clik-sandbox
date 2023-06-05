@@ -1,7 +1,7 @@
 import json
 from common import db_secret_manager
 from common import db
-from common.user import select_by_sub
+from common.database_models.user import select_by_sub
 
 import logging
 

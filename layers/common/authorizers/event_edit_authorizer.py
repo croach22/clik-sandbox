@@ -2,7 +2,7 @@ from common import db
 from common.access_level import AccessLevel
 from common.authorizers.authorizer import Authorizer
 from common.event_registration import get_access_by_user_and_event
-from common.user import select_by_sub
+from common.database_models.user import select_by_sub
 
 
 class EventEditAuthorizer(Authorizer):

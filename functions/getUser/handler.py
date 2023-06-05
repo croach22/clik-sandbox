@@ -1,6 +1,6 @@
 import json
 from common import db
-from common.user import select_profile_by_id
+from common.database_models.user import select_profile_by_id
 from common.utils.s3_utils import build_s3_profile_link
 
 

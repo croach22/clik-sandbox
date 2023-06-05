@@ -3,7 +3,7 @@ import logging
 
 from common.access_level import AccessLevel
 from common.event_registration import EventRegistration
-from common.user import select_by_sub
+from common.database_models.user import select_by_sub
 from common import db
 
 logger = logging.getLogger()

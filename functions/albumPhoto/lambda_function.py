@@ -7,7 +7,7 @@ from common import db
 from common.authorizers import authorization_handler
 from common.authorizers.album_edit_authorizer import AlbumEditAuthorizer
 from common.authorizers.host_authorizer import HostAuthorizer
-from common.user import select_by_sub
+from common.database_models.user import select_by_sub
 
 from util import parse_s3_url
 

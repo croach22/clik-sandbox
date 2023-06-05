@@ -6,11 +6,10 @@ from unittest.mock import MagicMock
 from common.utils.s3_utils import ALBUM_COVER_PHOTO_BUCKET, build_s3_cover_photo_link
 from moto import mock_s3
 
-from common.user import User
+from common.database_models.user import User
 from functions.event import delete_handler, get_handler, post_handler, put_handler
 from test.src.test_database import TestDatabase
 from test.src.test_s3 import TestS3
-
 
 class TestEvents(TestDatabase, TestS3):
     @mock_s3
@@ -23,7 +22,7 @@ class TestEvents(TestDatabase, TestS3):
         sub = 'ddfaeada'
 
         user = User({'user_id': user_id, 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
 
         event_name = "test_event"
         cover_photo = base64.b64encode(b'abc')
@@ -58,7 +57,7 @@ class TestEvents(TestDatabase, TestS3):
         sub = 'ddfaeada'
 
         user = User({'user_id': user_id, 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
 
         event_name = "test_event"
         event_type = "turtles"
@@ -108,7 +107,7 @@ class TestEvents(TestDatabase, TestS3):
         sub = 'ddfaeada'
 
         user = User({'user_id': user_id, 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
 
         non_existent_event_id = randint(0, 1000)
 
@@ -130,7 +129,7 @@ class TestEvents(TestDatabase, TestS3):
         sub = 'ddfaeada'
 
         user = User({'user_id': user_id, 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
 
         event_name = "test_event"
         event_type = "turtles"

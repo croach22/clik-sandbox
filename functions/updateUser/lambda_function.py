@@ -1,6 +1,8 @@
 import json
 import logging
 from common import db, db_secret_manager
+
+from user_model import UserModel
 from handler import handle
 
 logger = logging.getLogger()
@@ -13,7 +15,6 @@ db_conn = db.get_conn(db_config)
 def lambda_handler(event, context):
     logger.info("Updating user...")
     payload = json.loads(event.get("body"))
-    phone_number = payload.get("phone_number")
 
     sub = None
     try:
@@ -26,5 +27,9 @@ def lambda_handler(event, context):
             'statusCode': 401,
             'body': json.dumps({'message': 'Unauthorized'})
         }
+    else:
+        payload["sub"] = sub
 
-    return handle(db_conn, sub, phone_number)
+    user_model = UserModel(**payload)
+
+    return handle(db_conn, user_model)

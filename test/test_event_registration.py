@@ -2,7 +2,7 @@ import datetime
 import json
 
 from common.access_level import AccessLevel
-from common.user import User
+from common.database_models.user import User
 
 from functions.createEventRegistration.handler import handle as create_event_registration_handle
 from functions.getEventRegistration.handler import handle as get_event_registration_handle
@@ -19,7 +19,7 @@ class TestEventRegistration(TestDatabase):
         photo_key = '36.png'
 
         user = User({'user_id': user_id, 'email': email, 'profile_photo_key': photo_key, 'sub': sub})
-        self.run_sql(user.to_insert_string(), fetch=False)
+        self.run_query(user.to_insert_query())
 
         event_id = 18
         event_name = "test_event"
