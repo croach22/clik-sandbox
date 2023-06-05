@@ -9,7 +9,8 @@ logger.setLevel(logging.INFO)
 
 class Event(DatabaseModel):
 
-    table_name = 'events'
+    def table_name(self):
+        return 'events'
 
     def __init__(self, dict_in=None):
         if dict_in is None:

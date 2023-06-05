@@ -7,6 +7,9 @@ logger.setLevel(logging.INFO)
 
 
 class DatabaseModel:
+    def table_name(self) -> str:
+        pass
+
     def to_insert_query(self) -> db.Query:
         fields = []
         values = []
@@ -16,7 +19,7 @@ class DatabaseModel:
                 values.append(val)
         fields_clause = ', '.join(fields)
         values_clause = ', '.join(['%s'] * len(fields))
-        sql = """INSERT INTO {} ({}) VALUES({}) RETURNING id;""".format(self.table_name, fields_clause, values_clause)
+        sql = """INSERT INTO {} ({}) VALUES({}) RETURNING id;""".format(self.table_name(), fields_clause, values_clause)
 
         return db.Query(query_str=sql, values=values)
 
@@ -29,7 +32,7 @@ class DatabaseModel:
                 values.append(value)
 
         query = "UPDATE {} SET {} WHERE id = {} RETURNING id".format(
-            self.table_name, ', '.join(set_clause), _id
+            self.table_name(), ', '.join(set_clause), _id
         )
 
         return db.Query(query_str=query, values=values)
@@ -37,7 +40,7 @@ class DatabaseModel:
     def select_from_id(self, db_conn, _id: int) -> bool:
         fields = vars(self).keys()
         fields_str = ', '.join(fields)
-        sql = """SELECT %s FROM events WHERE id = %s""" % (fields_str, _id)
+        sql = "SELECT {} FROM {} WHERE id = {}".format(fields_str, self.table_name(),  _id)
 
         res = db.execute_query_all(db_conn, sql)
         if len(res) < 1:

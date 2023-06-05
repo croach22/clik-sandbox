@@ -53,8 +53,8 @@ def handle(db_conn, cognito_client, client_id: str, phone_number_str: str):
 
         user = User(data)
 
-        sql = user.to_update_sub_string() if user_id else user.to_insert_string()
-        db.execute_query(db_conn, sql)
+        query = user.to_update_query(user_id) if user_id else user.to_insert_query()
+        db.execute_sanitized_query(db_conn, query)
 
     # initiate auth
     resp = cognito_client.initiate_auth(AuthFlow="CUSTOM_AUTH",

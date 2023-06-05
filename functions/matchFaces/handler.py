@@ -46,9 +46,9 @@ def search_by_profile(db_conn,
             face_matches_to_register.extend(face_matches)
 
             user = User({'user_id': user_id, 'profile_photo_key': s3_key, 'profile_face_id': face_id})
-            sql = user.to_update_profile_photo_string()
+            query = user.to_update_query(user_id)
 
-            _ = db.execute_query(db_conn, sql)
+            _ = db.execute_sanitized_query(db_conn, query)
         except Exception as e:
             logger.error("Unable to search album collection for user. %s, %s" % (user_id, e))
 
