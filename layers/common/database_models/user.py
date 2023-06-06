@@ -31,7 +31,7 @@ def select_by_phone_number(phone_number: str):
 
 
 def select_profile_by_id(user_id: int):
-    sql = """SELECT email, profile_photo_key FROM users WHERE id = %s""" % user_id
+    sql = """SELECT first_name, last_name, email, profile_photo_key FROM users WHERE id = %s""" % user_id
 
     return sql
 

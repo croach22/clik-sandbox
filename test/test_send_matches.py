@@ -20,12 +20,13 @@ class TestSendMatches(TestDatabase):
         twilio.messages.create.return_value = Twilio_Message(False)
 
         event_id = 3
+        event_name = "test_event"
         user_id = 36
         phone_number = '877kars4kids'
 
         self.run_sql(
             "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
-            (event_id, "test_event", datetime.datetime.now()), fetch=False)
+            (event_id, event_name, datetime.datetime.now()), fetch=False)
         album_id = self.run_sql(Album("album_one", event_id).to_insert_string())[0][0]
         photo_id = self.run_sql(Photo(dict(album_id=album_id)).to_insert_string())[0][0]
 
@@ -38,5 +39,5 @@ class TestSendMatches(TestDatabase):
         ret = handle(conn, twilio)
 
         assert ret.get("statusCode") == 200
-        message = get_body(True, user_id)
-        twilio.messages.create.assert_called_once_with(body=message, from_='+18337211095', to=phone_number)
+        message = get_body(True, event_name, event_id)
+        twilio.messages.create.assert_called_once_with(body=message, from_='+18623525429', to=phone_number)
