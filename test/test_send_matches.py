@@ -1,7 +1,7 @@
 import datetime
 from unittest.mock import MagicMock
 
-from common.album import Album
+from common.database_models.album import Album
 from common.face_match import FaceMatch
 from common.photo import Photo
 from common.database_models.user import User
@@ -27,7 +27,7 @@ class TestSendMatches(TestDatabase):
         self.run_sql(
             "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
             (event_id, event_name, datetime.datetime.now()), fetch=False)
-        album_id = self.run_sql(Album("album_one", event_id).to_insert_string())[0][0]
+        album_id = self.run_query(Album("album_one", event_id).to_insert_query())[0][0]
         photo_id = self.run_sql(Photo(dict(album_id=album_id)).to_insert_string())[0][0]
 
         user = User({'user_id': user_id, 'phone_number': phone_number})

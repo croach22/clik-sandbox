@@ -1,7 +1,7 @@
 import datetime
 import json
 
-from common.album import Album
+from common.database_models.album import Album
 from common.photo import Photo
 from common.utils.s3_utils import build_s3_album_key, build_s3_album_link
 from functions.getEventPhotos.handler import handle
@@ -17,8 +17,8 @@ class TestGetEventPhotos(TestDatabase):
             "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
             (event_id, "test_event", datetime.datetime.now()), fetch=False)
 
-        album_id_1 = self.run_sql(Album("album_one", event_id).to_insert_string())[0][0]
-        album_id_2 = self.run_sql(Album("album_two", event_id).to_insert_string())[0][0]
+        album_id_1 = self.run_query(Album("album_one", event_id).to_insert_query())[0][0]
+        album_id_2 = self.run_query(Album("album_two", event_id).to_insert_query())[0][0]
 
         photo_id_1 = self.run_sql(Photo(dict(album_id=album_id_1)).to_insert_string())[0][0]
         photo_id_2 = self.run_sql(Photo(dict(album_id=album_id_2)).to_insert_string())[0][0]

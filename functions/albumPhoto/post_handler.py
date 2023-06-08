@@ -2,7 +2,7 @@ import base64
 import io
 import json
 import logging
-from common.album import get_album_id_for_event
+from common.database_models.album import get_album_id_for_event
 from common.photo import Photo
 from common import db
 from common.utils.s3_utils import build_s3_album_key, ALBUM_BUCKET

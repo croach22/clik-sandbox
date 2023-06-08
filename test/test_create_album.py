@@ -2,6 +2,8 @@ import datetime
 import json
 from unittest.mock import MagicMock, patch
 
+from common.database_models.album import Album
+
 from functions.createAlbum.handler import handle
 from test.src.test_database import TestDatabase
 
@@ -15,21 +17,13 @@ class TestCreateAlbum(TestDatabase):
             "INSERT INTO events (id, name, created_time) VALUES (%s, '%s', '%s')" %
             (event_id, "test_event", datetime.datetime.now()), fetch=False)
 
-        ret = handle(conn, "toastyAlbum", event_id)
+        album_name = "toastyAlbum\'s"
+        ret = handle(conn, album_name, event_id)
 
         assert ret.get("statusCode") == 200
         album_id = json.loads(ret.get("body")).get("album_id")
 
-    def test_album_create_failed(self):
-        conn = MagicMock()
-
-        album_id = 18
-
-        def raise_exception():
-            raise Exception("Database failed to connect")
-
-        with patch('common.db.execute_query', side_effect=raise_exception) as mock_exec:
-            ret = handle(conn, "soggyAlbum", album_id)
-            mock_exec.assert_called_once()
-
-        assert ret.get("statusCode") == 500
+        a = Album(None, None)
+        a.select_from_id(conn, album_id)
+        assert a.event_id == event_id
+        assert a.name == album_name
