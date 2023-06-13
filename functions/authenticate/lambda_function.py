@@ -11,8 +11,8 @@ logger.setLevel(logging.INFO)
 db_config = db_secret_manager.get_secrets()
 db_conn = db.get_conn(db_config)
 
-user_pool_client_id = os.environ['COGNITO_CLIENT_ID']
-cognito_client = boto3.client('cognito-idp')
+user_pool_client_id = os.environ["COGNITO_CLIENT_ID"]
+cognito_client = boto3.client("cognito-idp")
 
 
 def lambda_handler(event, context):

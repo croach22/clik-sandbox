@@ -14,6 +14,7 @@ class Query(BaseModel):
     query_str: str
     values: tuple
 
+
 class FetchMethod(Enum):
     ONE = "one"
     ALL = "all"
@@ -32,7 +33,9 @@ def get_conn(db_config):
         conn.autocommit = True
         return conn
     except Exception as e:
-        logger.info("ERROR: Unexpected error: Could not connect to Postgresql instance.")
+        logger.info(
+            "ERROR: Unexpected error: Could not connect to Postgresql instance."
+        )
         logger.info(e)
         sys.exit()
 

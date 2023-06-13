@@ -17,12 +17,14 @@ def lambda_handler(event, context):
     logger.info("Creating photo for album...")
     mfm = MatchFacesModel(**event)
 
-    return handle(db_conn,
-                  mfm.photo_id,
-                  mfm.user_id,
-                  mfm.collection_id,
-                  mfm.bucket,
-                  mfm.s3_key,
-                  mfm.max_index_faces,
-                  mfm.max_search_faces,
-                  mfm.external_image_id)
+    return handle(
+        db_conn,
+        mfm.photo_id,
+        mfm.user_id,
+        mfm.collection_id,
+        mfm.bucket,
+        mfm.s3_key,
+        mfm.max_index_faces,
+        mfm.max_search_faces,
+        mfm.external_image_id,
+    )

@@ -15,12 +15,6 @@ def handle(db_conn, event_id: int):
     found = db.execute_sanitized_query(db_conn, query, fetch=db.FetchMethod.ONE)
 
     if not found:
-        return {
-            'statusCode': 204,
-            'body': "No content"
-        }
+        return {"statusCode": 204, "body": "No content"}
 
-    return {
-        'statusCode': 200,
-        'body': "Event deleted"
-    }
+    return {"statusCode": 200, "body": "Event deleted"}

@@ -8,66 +8,53 @@ from common import db
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-bucket = 'clikprofileimages'
-profile_collection_id = 'profilecollection'
-match_faces_function = 'arn:aws:lambda:us-east-1:193679380071:function:matchFaces'
+bucket = "clikprofileimages"
+profile_collection_id = "profilecollection"
+match_faces_function = "arn:aws:lambda:us-east-1:193679380071:function:matchFaces"
 max_index_faces = 1
 max_search_faces = 200
 
 
-def handle(db_conn,
-           lambda_client,
-           rekognition_client,
-           s3_client,
-           sub: str,
-           profile_image: str):
+def handle(
+    db_conn, lambda_client, rekognition_client, s3_client, sub: str, profile_image: str
+):
     sql = select_by_sub(sub)
     user_id = db.execute_query(db_conn, sql)
     if not user_id:
         logger.info("Missing user_id for sub")
-        return {
-            'statusCode': 403,
-            'body': json.dumps("Failed to update object")
-        }
+        return {"statusCode": 403, "body": json.dumps("Failed to update object")}
 
     profile_image_f = io.BytesIO(base64.b64decode(profile_image))
-    s3_key = '%s.png' % user_id
+    s3_key = "%s.png" % user_id
 
     try:
         logger.info("Upload profile picture for %s" % user_id)
-        s3_client.upload_fileobj(Fileobj=profile_image_f,
-                                 Bucket=bucket,
-                                 Key=s3_key)
+        s3_client.upload_fileobj(Fileobj=profile_image_f, Bucket=bucket, Key=s3_key)
 
-        response = rekognition_client.detect_faces(Image={'S3Object': {'Bucket': bucket, 'Name': s3_key}})
-        face_records = response['FaceDetails']
+        response = rekognition_client.detect_faces(
+            Image={"S3Object": {"Bucket": bucket, "Name": s3_key}}
+        )
+        face_records = response["FaceDetails"]
         if len(face_records) < 1:
             logger.error("Not enough faces in image")
-            return {
-                'statusCode': 400,
-                'body': json.dumps("Not enough faces in image")
-            }
+            return {"statusCode": 400, "body": json.dumps("Not enough faces in image")}
 
-        match_face_payload = {'user_id': user_id,
-                              'collection_id': profile_collection_id,
-                              'bucket': bucket,
-                              's3_key': s3_key,
-                              'max_index_faces': max_index_faces,
-                              'max_search_faces': max_search_faces}
+        match_face_payload = {
+            "user_id": user_id,
+            "collection_id": profile_collection_id,
+            "bucket": bucket,
+            "s3_key": s3_key,
+            "max_index_faces": max_index_faces,
+            "max_search_faces": max_search_faces,
+        }
 
         lambda_client.invoke(
             FunctionName=match_faces_function,
-            InvocationType='Event',
-            Payload=json.dumps(match_face_payload)
+            InvocationType="Event",
+            Payload=json.dumps(match_face_payload),
         )
     except Exception as e:
         logger.info("Unable to update user, e=%s" % e)
-        return {
-            'statusCode': 500,
-            'body': json.dumps("Failed to update object %s" % e)
-        }
+        return {"statusCode": 500, "body": json.dumps("Failed to update object %s" % e)}
 
-    return {
-        'statusCode': 200,
-        'body': json.dumps("Update %s successful" % user_id)
-    }
+    return {"statusCode": 200, "body": json.dumps("Update %s successful" % user_id)}

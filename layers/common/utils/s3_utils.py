@@ -1,6 +1,6 @@
-ALBUM_BUCKET = 'clikalbumphotos'
-ALBUM_COVER_PHOTO_BUCKET = 'albumcoverphotos'
-PROFILE_PICTURE_BUCKET = 'clikprofileimages'
+ALBUM_BUCKET = "clikalbumphotos"
+ALBUM_COVER_PHOTO_BUCKET = "albumcoverphotos"
+PROFILE_PICTURE_BUCKET = "clikprofileimages"
 
 
 def build_s3_link(bucket: str, key: str) -> str:

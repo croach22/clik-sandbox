@@ -13,7 +13,7 @@ class EventModel(BaseModel):
     event_time: Optional[datetime]
     location: Optional[str]
 
-    @validator('*', pre=True)
+    @validator("*", pre=True)
     def null_str(cls, v):
         if v == "null" or v == "":
             return None

@@ -5,21 +5,27 @@ from common.access_level import AccessLevel
 
 
 def get_registered_events(user_id):
-    sql = """SELECT e.id, e.name, e.event_time, e.cover_photo_url, er.access_level
+    sql = (
+        """SELECT e.id, e.name, e.event_time, e.cover_photo_url, er.access_level
                 FROM event_registrations er 
                 INNER JOIN events e on e.id = er.event_id 
-                WHERE user_id = %s;""" % user_id
+                WHERE user_id = %s;"""
+        % user_id
+    )
 
     return sql
 
 
 def get_non_registered_events(user_id: int):
-    return """SELECT e.id, e.name, e.event_time, e.cover_photo_url FROM events e
+    return (
+        """SELECT e.id, e.name, e.event_time, e.cover_photo_url FROM events e
     WHERE NOT EXISTS (
         SELECT
             FROM event_registrations er
             WHERE (e.id = er.event_id AND er.user_id = %s) OR e.displayable = false
-        );""" % user_id
+        );"""
+        % user_id
+    )
 
 
 def get_access_by_user_and_event(user_id: int, event_id: int) -> db.Query:
@@ -39,16 +45,17 @@ def quoted(val):
     if val is None:
         return val
     else:
-        return '\'%s\'' % val
+        return "'%s'" % val
 
 
 class EventRegistration:
-
-    def __init__(self, event_id: int, user_id: int, access_level: AccessLevel = AccessLevel.READ):
+    def __init__(
+        self, event_id: int, user_id: int, access_level: AccessLevel = AccessLevel.READ
+    ):
         self.event_id = event_id
         self.user_id = user_id
         self.access_level = quoted(access_level.value)
-        self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
+        self.created_time = "TIMESTAMP '%s'" % datetime.datetime.now()
 
     # Insert if unique, returns event_registration id
     def to_insert_string(self):
@@ -58,8 +65,8 @@ class EventRegistration:
             if val is not None:
                 fields.append(key)
                 values.append(str(val))
-        fields_str = ', '.join(fields)
-        values_str = ', '.join(values)
+        fields_str = ", ".join(fields)
+        values_str = ", ".join(values)
         sql = f"""WITH e AS(
                         INSERT INTO event_registrations ({fields_str})
                                VALUES ({values_str})

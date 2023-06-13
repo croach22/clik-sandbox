@@ -24,10 +24,7 @@ def lambda_handler(event, context):
         logger.warning("Missing sub or JWT")
 
     if not sub:
-        return {
-            'statusCode': 401,
-            'body': json.dumps({'message': 'Unauthorized'})
-        }
+        return {"statusCode": 401, "body": json.dumps({"message": "Unauthorized"})}
 
     sql = select_by_sub(sub)
     user_id = db.execute_query(db_conn, sql)

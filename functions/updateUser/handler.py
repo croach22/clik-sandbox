@@ -20,14 +20,8 @@ def handle(db_conn, user_model: UserModel):
         user_id = db.execute_sanitized_query(db_conn, query, fetch=FetchMethod.ONE)
     except Exception as error:
         logger.info("Unable to update user with new phone_number, e=%s" % error)
-        return {
-            'statusCode': 500,
-            'body': json.dumps('Server failed to update user')
-        }
+        return {"statusCode": 500, "body": json.dumps("Server failed to update user")}
 
-    response = {'user_id': user_id}
+    response = {"user_id": user_id}
 
-    return {
-        'statusCode': 200,
-        'body': json.dumps(response)
-    }
+    return {"statusCode": 200, "body": json.dumps(response)}
