@@ -45,7 +45,7 @@ def handle(db_conn, twilio_client):
             event_id = matches[-1].event_id
             body = get_body(is_first_send, event_name, event_id)
             message = twilio_client.messages.create(
-                body=body, from_="+18623525429", to=phone_number
+                body=body, from_="+15513023582", to=phone_number
             )
             if not message.error_code:
                 success_matches.extend(map(lambda m: m.id, matches))
