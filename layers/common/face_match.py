@@ -5,14 +5,13 @@ from pydantic import BaseModel
 
 
 class FaceMatch:
-
     def __init__(self, user_id, face_id, photo_id, match_confidence, delivery_status=1):
         self.user_id = user_id
         self.face_id = quoted(face_id)
         self.photo_id = photo_id
         self.match_confidence = match_confidence
         self.delivery_status = delivery_status
-        self.created_time = 'TIMESTAMP \'%s\'' % datetime.datetime.now()
+        self.created_time = "TIMESTAMP '%s'" % datetime.datetime.now()
 
     def to_insert_string(self):
         fields = []
@@ -21,9 +20,12 @@ class FaceMatch:
             if val is not None:
                 fields.append(key)
                 values.append(str(val))
-        fields_str = ', '.join(fields)
-        values_str = ', '.join(values)
-        sql = """INSERT INTO face_matches (%s) VALUES(%s) RETURNING id;""" % (fields_str, values_str)
+        fields_str = ", ".join(fields)
+        values_str = ", ".join(values)
+        sql = """INSERT INTO face_matches (%s) VALUES(%s) RETURNING id;""" % (
+            fields_str,
+            values_str,
+        )
 
         return sql
 
@@ -44,7 +46,10 @@ def unsent_matches_sql():
 
 
 def sent_matches_sql(user_id):
-    return """SELECT id FROM face_matches WHERE delivery_status != 1 AND face_matches.user_id = %s""" % user_id
+    return (
+        """SELECT id FROM face_matches WHERE delivery_status != 1 AND face_matches.user_id = %s"""
+        % user_id
+    )
 
 
 def user_phone_number_sql(user_id):
@@ -52,7 +57,10 @@ def user_phone_number_sql(user_id):
 
 
 def update_matches_sql(match_id, deliver_status):
-    return """UPDATE face_matches SET delivery_status = %s WHERE id = %s""" % (deliver_status, match_id)
+    return """UPDATE face_matches SET delivery_status = %s WHERE id = %s""" % (
+        deliver_status,
+        match_id,
+    )
 
 
 def get_user_to_unsent_matches(db_conn):
@@ -62,7 +70,11 @@ def get_user_to_unsent_matches(db_conn):
     user_to_matches = defaultdict(list)
     for m in matches:
         m_id, user_id, event_id, event_name = m
-        user_to_matches[user_id].append(FaceMatchOutput(id=m_id, user_id=user_id, event_id=event_id, event_name=event_name))
+        user_to_matches[user_id].append(
+            FaceMatchOutput(
+                id=m_id, user_id=user_id, event_id=event_id, event_name=event_name
+            )
+        )
 
     return user_to_matches
 
@@ -93,4 +105,4 @@ def quoted(val):
     if val is None:
         return val
     else:
-        return '\'%s\'' % val
+        return "'%s'" % val

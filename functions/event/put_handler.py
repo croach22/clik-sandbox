@@ -16,13 +16,12 @@ logger.setLevel(logging.INFO)
 key_len = 12
 
 create_album_arn = "arn:aws:lambda:us-east-1:193679380071:function:createAlbum"
-create_event_registration_arn = "arn:aws:lambda:us-east-1:193679380071:function:createEventRegistration"
+create_event_registration_arn = (
+    "arn:aws:lambda:us-east-1:193679380071:function:createEventRegistration"
+)
 
 
-def handle(db_conn,
-           s3_client,
-           sub: str,
-           event_payload: dict):
+def handle(db_conn, s3_client, sub: str, event_payload: dict):
     event_model = event_input_model.EventModel(**event_payload)
 
     if event_model.cover_photo:
@@ -30,11 +29,15 @@ def handle(db_conn,
 
         try:
             logger.info("Uploading cover photo for %s" % sub)
-            s3_key = ''.join(random.choices(string.ascii_uppercase +
-                                            string.digits, k=key_len)) + '.png'
-            s3_client.upload_fileobj(Fileobj=cover_photo_f,
-                                     Bucket=ALBUM_COVER_PHOTO_BUCKET,
-                                     Key=s3_key)
+            s3_key = (
+                "".join(
+                    random.choices(string.ascii_uppercase + string.digits, k=key_len)
+                )
+                + ".png"
+            )
+            s3_client.upload_fileobj(
+                Fileobj=cover_photo_f, Bucket=ALBUM_COVER_PHOTO_BUCKET, Key=s3_key
+            )
             cover_photo_url = build_s3_cover_photo_link(s3_key)
             event_model.cover_photo_url = cover_photo_url
         except Exception as e:
@@ -43,24 +46,17 @@ def handle(db_conn,
     event = Event(event_model.dict())
 
     try:
-        event_id = db.execute_sanitized_query(db_conn, event.to_update_query(event.id), fetch=db.FetchMethod.ONE)
+        event_id = db.execute_sanitized_query(
+            db_conn, event.to_update_query(event.id), fetch=db.FetchMethod.ONE
+        )
     except Exception as error:
         logger.info("Unable to update event, e=%s" % error)
-        return {
-            'statusCode': 500,
-            'body': json.dumps('Server failed to create album')
-        }
+        return {"statusCode": 500, "body": json.dumps("Server failed to create album")}
 
     # Not found
     if not event_id:
-        return {
-            'statusCode': 404,
-            'body': json.dumps('Event not found')
-        }
+        return {"statusCode": 404, "body": json.dumps("Event not found")}
 
-    response = {'event_id': event_id}
+    response = {"event_id": event_id}
 
-    return {
-        'statusCode': 200,
-        'body': json.dumps(response)
-    }
+    return {"statusCode": 200, "body": json.dumps(response)}

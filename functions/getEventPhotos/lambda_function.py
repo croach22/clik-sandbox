@@ -12,6 +12,6 @@ db_conn = db.get_conn(db_config)
 
 def lambda_handler(event, context):
     logger.info("Retreiving event photos...")
-    event_id = event["queryStringParameters"]['event_id']
+    event_id = event["queryStringParameters"]["event_id"]
 
     return handle(db_conn, event_id)

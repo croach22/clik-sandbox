@@ -17,7 +17,7 @@ class UserModel(BaseModel):
     created_time: Optional[datetime]
     modified_time: Optional[datetime]
 
-    @validator('*', pre=True)
+    @validator("*", pre=True)
     def null_str(cls, v):
         if v == "null" or v == "":
             return None

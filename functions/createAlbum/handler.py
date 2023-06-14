@@ -15,14 +15,8 @@ def handle(conn, name: str, event_id: int):
         album_id = db.execute_sanitized_query(conn, sql, db.FetchMethod.ONE)
     except Exception as error:
         logger.info("Unable to create album, e=%s" % error)
-        return {
-            'statusCode': 500,
-            'body': json.dumps('Server failed to create album')
-        }
+        return {"statusCode": 500, "body": json.dumps("Server failed to create album")}
 
-    response = {'album_id': album_id}
+    response = {"album_id": album_id}
 
-    return {
-        'statusCode': 200,
-        'body': json.dumps(response)
-    }
+    return {"statusCode": 200, "body": json.dumps(response)}

@@ -21,8 +21,8 @@ logger.setLevel(logging.INFO)
 db_config = db_secret_manager.get_secrets()
 db_conn = db.get_conn(db_config)
 
-lambda_client = boto3.client('lambda')
-s3_client = boto3.client('s3')
+lambda_client = boto3.client("lambda")
+s3_client = boto3.client("s3")
 
 
 def lambda_handler(event, context):
@@ -31,18 +31,25 @@ def lambda_handler(event, context):
     sub, cognito_groups = None, None
     try:
         sub = event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]
-        cognito_groups = event["requestContext"]["authorizer"]["jwt"]["claims"]["cognito:groups"]
+        cognito_groups = event["requestContext"]["authorizer"]["jwt"]["claims"][
+            "cognito:groups"
+        ]
     except:
         logger.warning("Missing sub or cognito groups")
 
     if not sub:
         return errors.UNAUTHORIZED
 
-    http_method = event['requestContext']['http']['method']
+    http_method = event["requestContext"]["http"]["method"]
     logger.info("%s events" % http_method)
     if http_method == "GET":
-        event_id = event["queryStringParameters"]['event_id']
-        if authorization_handler.handle([HostAuthorizer(cognito_groups), EventEditAuthorizer(db_conn, event_id, sub)]):
+        event_id = event["queryStringParameters"]["event_id"]
+        if authorization_handler.handle(
+            [
+                HostAuthorizer(cognito_groups),
+                EventEditAuthorizer(db_conn, event_id, sub),
+            ]
+        ):
             return get_handler.handle(db_conn, event_id)
         else:
             return errors.UNAUTHORIZED
@@ -55,18 +62,25 @@ def lambda_handler(event, context):
     elif http_method == "PUT":
         payload = json.loads(event.get("body"))
         event_id = payload.get("event_id")
-        if authorization_handler.handle([HostAuthorizer(cognito_groups), EventEditAuthorizer(db_conn, event_id, sub)]):
+        if authorization_handler.handle(
+            [
+                HostAuthorizer(cognito_groups),
+                EventEditAuthorizer(db_conn, event_id, sub),
+            ]
+        ):
             return put_handler.handle(db_conn, s3_client, sub, payload)
         else:
             return errors.UNAUTHORIZED
     elif http_method == "DELETE":
-        event_id = event["queryStringParameters"]['event_id']
-        if authorization_handler.handle([HostAuthorizer(cognito_groups), EventEditAuthorizer(db_conn, event_id, sub)]):
+        event_id = event["queryStringParameters"]["event_id"]
+        if authorization_handler.handle(
+            [
+                HostAuthorizer(cognito_groups),
+                EventEditAuthorizer(db_conn, event_id, sub),
+            ]
+        ):
             return delete_handler.handle(db_conn, event_id)
         else:
             return errors.UNAUTHORIZED
     else:
-        return {
-            'statusCode': 400,
-            'body': 'Unsupported HTTP method.'
-        }
+        return {"statusCode": 400, "body": "Unsupported HTTP method."}
