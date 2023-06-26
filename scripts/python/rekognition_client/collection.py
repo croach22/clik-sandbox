@@ -171,12 +171,12 @@ def main():
     # create_collection(album_collection_id)
     # describe_collection(profile_collection_id)
     # describe_collection(album_collection_id)
-    # search_collection_by_face_id(profile_collection_id, '4ecd51a0-db85-449d-9903-b35cef38cb60')
+    search_collection_by_face_id(profile_collection_id, '4ecd51a0-db85-449d-9903-b35cef38cb60')
     # describe_collection(profile_collection_id)
     # delete_face_in_collection(profile_collection_id, bucket, photo, s3_range_to_delete=range(1101, 2059), face_id='a032b593-5432-40c3-8b05-d679c8618f2e')
     # delete_face_in_collection(profile_collection_id, bucket, photo, face_id='99c1d47a-06dd-43ae-a9e9-88494ee94ea0')
 
-    detect_faces(profile_collection_id, bucket='clikprofileimages', keys=["1429.png", "1431.png", "1433.png"])
+    # detect_faces(profile_collection_id, bucket='clikprofileimages', keys=["1429.png", "1431.png", "1433.png"])
     # detect_faces(profile_collection_id, bucket='clikprofileimages', keys=map(lambda n: str(n) + '.png', range(600, 650)))
 
 

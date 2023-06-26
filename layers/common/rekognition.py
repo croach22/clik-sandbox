@@ -15,7 +15,7 @@ threshold = 85
 
 # If there isn't a photo_id passed in, parse it from the externalImageId
 def search_faces_by_album_photo(
-    collection_id, bucket, s3_key, max_faces, db_conn, photo_id
+        collection_id, bucket, s3_key, max_faces, db_conn, photo_id
 ):
     rekognition = boto3.client("rekognition")
 
@@ -68,7 +68,7 @@ def search_faces_by_album_face(collection_id, face_id, max_faces, db_conn, photo
             face_id = match["Face"]["FaceId"]
             external_image_id = match["Face"]["ExternalImageId"]
             match_confidence = match["Similarity"]
-            bucket, s3_key = external_image_id.split(":")
+            bucket, s3_key = parse_external_image_id(external_image_id)
 
             if bucket == profile_bucket:
                 logger.info(
@@ -104,7 +104,7 @@ def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id)
             face_id = match["Face"]["FaceId"]
             external_image_id = match["Face"]["ExternalImageId"]
             match_confidence = match["Similarity"]
-            bucket, s3_key = external_image_id.split(":")
+            bucket, s3_key = parse_external_image_id(external_image_id)
 
             if bucket != profile_bucket:
                 logger.info(
@@ -125,11 +125,11 @@ def search_faces_by_profile(collection_id, face_id, max_faces, db_conn, user_id)
 
 
 def index_faces(
-    collection_id: str,
-    bucket: str,
-    s3_key: str,
-    max_faces: int,
-    external_image_id: Optional[str],
+        collection_id: str,
+        bucket: str,
+        s3_key: str,
+        max_faces: int,
+        external_image_id: Optional[str],
 ):
     rekognition = boto3.client("rekognition")
     if not external_image_id:
@@ -145,3 +145,16 @@ def index_faces(
     )
 
     return response
+
+
+def parse_external_image_id(external_image_id: str):
+    bucket, s3_key = None, None
+    parts = external_image_id.split(":")
+    if len(parts) == 1:
+        s3_key = parts[0]
+    elif len(parts) == 2:
+        bucket, s3_key = parts[0], parts[1]
+    else:
+        logger.error("Too many parts in externalImageId %s" % external_image_id)
+
+    return bucket, s3_key
