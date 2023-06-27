@@ -44,10 +44,12 @@ def handle(db_conn, twilio_client):
             event_name = matches[-1].event_name
             event_id = matches[-1].event_id
             body = get_body(is_first_send, event_name, event_id)
-            message = twilio_client.messages.create(
-                body=body, from_="+15513023582", to=phone_number
-            )
-            if not message.error_code:
+            message = None
+            if phone_number:
+                message = twilio_client.messages.create(
+                    body=body, from_="+15513023582", to=phone_number
+                )
+            if message and not message.error_code:
                 success_matches.extend(map(lambda m: m.id, matches))
             else:
                 fail_matches.extend(map(lambda m: m.id, matches))
@@ -56,7 +58,7 @@ def handle(db_conn, twilio_client):
                     % (message.error_code, message.error_message)
                 )
         except Exception as e:
-            fail_matches.extend(matches)
+            fail_matches.extend(map(lambda m: m.id, matches))
             logger.error("Unable to send message for %s %s" % (user_id, e))
 
     update_delivery_status(success_matches, fail_matches, db_conn)
