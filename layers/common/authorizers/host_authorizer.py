@@ -6,4 +6,4 @@ class HostAuthorizer(Authorizer):
         self.cognito_groups = cognito_groups
 
     def authorize(self) -> bool:
-        return "host" in self.cognito_groups
+        return self.cognito_groups and "host" in self.cognito_groups
